@@ -11,7 +11,6 @@
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #hud{position:fixed;inset:0;pointer-events:none;transition:opacity .4s;will-change:transform}#hud>*{position:absolute}
 #hud::before,#hud::after{content:'';position:absolute;bottom:-40px;width:62vw;height:56vh;opacity:.62}#hud::before{left:-40px;background:radial-gradient(ellipse at 0 100%,#04060bcc,#04060b66 34%,#0000 68%)}#hud::after{right:-40px;background:radial-gradient(ellipse at 100% 100%,#04060bcc,#04060b66 34%,#0000 68%)}#hud>canvas{z-index:1}
-#dial{right:22px;bottom:10px;transform:perspective(800px) rotateY(-20deg) rotateX(6deg);transform-origin:100% 100%}#map{left:6px;bottom:6px;transform:perspective(900px) rotateX(38deg) rotateY(10deg) scale(.86);transform-origin:0 100%}#pol{left:30px;top:24px;transform:perspective(800px) rotateY(14deg) scale(.8);transform-origin:0 0}
 #money{right:30px;top:22px;text-align:right;text-shadow:0 2px 8px #000c;transform:perspective(900px) rotateY(-14deg);transform-origin:100% 0}#money b{display:block;font:600 32px/1 BC;color:#ffffffd0;font-variant-numeric:tabular-nums}#money b::before{content:'$';font-size:21px;color:#ffb21f;margin-right:4px;vertical-align:6px}#takes{font:600 16px/1.2 BC;color:#ffb21f;text-transform:uppercase}
 #calls{left:0;right:0;top:17%;display:flex;flex-direction:column;align-items:center;gap:8px}
 .call{position:relative;display:flex;align-items:center;gap:18px;padding:5px 34px 7px;text-transform:uppercase;animation:in .34s cubic-bezier(.16,1.3,.3,1) both;filter:drop-shadow(0 4px 14px #000a)}.call::before{content:'';position:absolute;inset:0;transform:skewX(-14deg);background:radial-gradient(ellipse at center,#04060b99,#0000 70%)}.call::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:3px;transform:skewX(-14deg);background:linear-gradient(90deg,#0000,#fff,#0000);animation:ln .5s .1s cubic-bezier(.2,.8,.2,1) both}
@@ -19,454 +18,54 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .call.red b{font-size:104px;color:#ff3220;text-shadow:0 0 34px #ff2a1a99}.call.red::after{background:linear-gradient(90deg,#0000,#ff3220,#0000)}.call.bye{animation:out .32s ease-in both}
 @keyframes in{0%{opacity:0;transform:translateX(-70px) scale(1.35)}60%{opacity:1}100%{opacity:1;transform:none}}@keyframes out{to{opacity:0;transform:translateX(70px)}}@keyframes ln{from{transform:skewX(-14deg) scaleX(0)}}
 #edge,#hurt{position:fixed!important;inset:-30px;opacity:0}#edge.r{background:radial-gradient(ellipse at 0% 60%,#ff1a1055,#0000 38%)}#edge.b{background:radial-gradient(ellipse at 100% 60%,#1a4dff60,#0000 38%)}#hurt{background:radial-gradient(ellipse at center,#0000 55%,#a0100077)}
-#kb{position:fixed;left:0;right:0;bottom:7%;text-align:center;pointer-events:none;transition:opacity .4s;text-shadow:0 2px 10px #000}#kb>b{display:block;font:800 54px/1 BC;text-transform:uppercase;animation:pl 1.5s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}
-#kb p{margin-top:20px;display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:20px;align-items:center}#kb span{display:inline-flex;gap:8px;align-items:center}#kb kbd{font:800 17px/1 BC;background:linear-gradient(#f7f8fa,#c9ced6);color:#11151b;text-shadow:none;padding:6px 10px 7px;border-radius:5px;box-shadow:0 3px 0 #6d7582}
 #ld{position:fixed;inset:0;background:#07080b;display:grid;place-items:center;transition:opacity .8s;z-index:80}#ld div{width:320px;height:8px;background:#ffffff1c;transform:skewX(-20deg);overflow:hidden}#ld i{display:block;height:100%;width:0;background:#ffb21f;transition:width .3s}
 #fps{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font-size:14px;opacity:.55;pointer-events:none}
 .off{opacity:0!important}
-
-/* ---- Mobile HUD adaptation (active only in touch-ui mode) ---- */
-html.touch-ui{
-  --hud-s:.58;
-  --hud-dial-s:.62;
-  --ctrl-s:.85;
-  --safe-l:max(12px,env(safe-area-inset-left,0px));
-  --safe-r:max(12px,env(safe-area-inset-right,0px));
-  --safe-t:max(8px,env(safe-area-inset-top,0px));
-  --safe-b:max(8px,env(safe-area-inset-bottom,0px));
-}
-html.touch-ui #kb{display:none!important}
-html.touch-ui #hud::before,html.touch-ui #hud::after{opacity:.38}
-html.touch-ui #pol{left:var(--safe-l);top:var(--safe-t);transform:perspective(800px) rotateY(10deg) scale(var(--hud-s));transform-origin:0 0}
-html.touch-ui #map{left:calc(var(--safe-l) - 6px);top:calc(var(--safe-t) + 52px * var(--hud-s));bottom:auto;transform:perspective(900px) rotateX(18deg) rotateY(8deg) scale(calc(var(--hud-s) * .88));transform-origin:0 0}
-html.touch-ui #money{right:var(--safe-r);top:var(--safe-t);transform:perspective(900px) rotateY(-10deg) scale(var(--hud-s));transform-origin:100% 0}
-html.touch-ui #dial{left:50%;right:auto;bottom:var(--safe-b);transform:translateX(-58%) scale(var(--hud-dial-s));transform-origin:50% 100%}
-html.touch-ui #fps{left:auto;right:var(--safe-r);top:calc(var(--safe-t) + 46px * var(--hud-s));bottom:auto;transform:none;font-size:12px;opacity:.48}
-html.touch-ui #calls{top:16%}
-html.touch-ui .call b{font-size:clamp(24px,6dvh,42px)}
-html.touch-ui .call i{font-size:clamp(22px,5dvh,34px)}
-html.touch-ui .call.gold b{font-size:clamp(30px,7.5dvh,54px)}
-html.touch-ui .call.red b{font-size:clamp(46px,13dvh,96px)}
-
-/* ---- Mobile shared glass & buttons ---- */
-.m-layer{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:20;touch-action:none;font-family:BC,"Arial Narrow",sans-serif}
-.m-layer[hidden]{display:none!important}
-.m-pill,.m-chip,.m-act,.m-pedal{
-  appearance:none;border:1px solid rgba(255,255,255,.22);color:#fff;font:800 14px/1 BC,"Arial Narrow",sans-serif;
-  letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(165deg,rgba(20,25,34,.72),rgba(8,10,16,.84));
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;touch-action:none;
-  transition:transform .1s ease-out,border-color .14s,box-shadow .14s,background .14s;
-}
-:where(.m-pill,.m-chip,.m-act,.m-btn):focus-visible{outline:2px solid #ffb21f;outline-offset:3px}
-
-/* ---- Portrait Rotate Gate ---- */
-#rotate-gate{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;
-  background:radial-gradient(ellipse at center,rgba(10,14,22,.68),rgba(5,7,11,.90));z-index:50;
-}
-.rot-phone{width:76px;height:48px;border:2.5px solid #ffb21f;border-radius:10px;position:relative;box-shadow:0 0 26px rgba(255,178,31,.28)}
-.rot-phone::after{content:'';position:absolute;right:5px;top:50%;width:4px;height:14px;border-radius:2px;background:#ffb21f;transform:translateY(-50%)}
-@media (prefers-reduced-motion:no-preference){
-  .rot-phone{animation:rotHint 2.4s ease-in-out infinite}
-  @keyframes rotHint{0%,15%{transform:rotate(-90deg)}50%,75%{transform:rotate(0deg)}100%{transform:rotate(-90deg)}}
-}
-#rotate-gate h1{font:800 clamp(28px,6.5vw,42px)/1 BC;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 3px 16px #000}
-#rotate-gate p{max-width:300px;font:600 16px/1.3 BC;color:rgba(255,255,255,.78)}
-.m-btn{
-  appearance:none;min-height:46px;padding:12px 26px;border:1px solid #ffb21f;color:#0b0e14;
-  background:linear-gradient(180deg,#ffd166,#ffab1c);font:800 18px/1 BC,"Arial Narrow",sans-serif;
-  letter-spacing:.05em;text-transform:uppercase;transform:skewX(-12deg);box-shadow:0 6px 24px rgba(255,178,31,.35);cursor:pointer;
-}
-.m-btn span{display:inline-block;transform:skewX(12deg)}
-.m-btn:active{transform:skewX(-12deg) scale(.96)}
-.m-link{appearance:none;background:none;border:0;color:rgba(255,255,255,.68);font:600 15px/1.2 BC;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;min-height:44px;text-decoration:underline;cursor:pointer}
-
-/* ---- Mobile Start Screen ---- */
-#mstart{
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;
-  padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
-  background:linear-gradient(180deg,rgba(4,6,11,.15) 0%,rgba(4,6,11,.35) 55%,rgba(4,6,11,.84) 100%);
-  z-index:40;
-}
-.mstart-title{font:800 clamp(30px,6dvh,46px)/1 BC;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 4px 18px #000}
-.mstart-sub{font:600 clamp(14px,2.8dvh,17px)/1.2 BC;color:rgba(255,255,255,.78);letter-spacing:.04em;text-transform:uppercase}
-.m-modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.m-chip{min-height:44px;padding:10px 16px;border-radius:6px;transform:skewX(-10deg);color:rgba(255,255,255,.82)}
-.m-chip span{display:inline-block;transform:skewX(10deg)}
-.m-chip.is-on{border-color:#ffb21f;color:#ffb21f;background:linear-gradient(165deg,rgba(255,178,31,.22),rgba(14,18,26,.9));box-shadow:0 0 18px rgba(255,178,31,.25)}
-#mstart-go{min-width:210px;min-height:52px;font-size:22px}
-@media (prefers-reduced-motion:no-preference){
-  #mstart-go{animation:startPulse 1.8s ease-in-out infinite}
-  @keyframes startPulse{50%{box-shadow:0 6px 32px rgba(255,178,31,.65)}}
-}
-
-/* ---- In-Game Touch Deck ---- */
-#mctrl{pointer-events:none;z-index:25}
-#mctrl button,.m-touch{pointer-events:auto}
-
-/* Top Utility Bar + Gyro Steering Arc */
-.m-topbar{
-  position:absolute;top:var(--safe-t);left:50%;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
-}
-.m-top-pills{display:flex;gap:6px;align-items:center;pointer-events:auto}
-.m-pill{
-  min-width:44px;min-height:44px;padding:0 12px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  font-size:13px;color:rgba(255,255,255,.86);transform:skewX(-8deg);
-}
-.m-pill svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:skewX(8deg)}
-.m-pill span{transform:skewX(8deg)}
-.m-pill.is-down{border-color:#59d2ff;color:#59d2ff;background:rgba(20,44,68,.85);transform:skewX(-8deg) scale(.95)}
-.m-pill.is-armed{border-color:#ff3220;color:#ff5b4a;box-shadow:0 0 14px rgba(255,50,32,.4)}
-html:not([data-cmode="gyro"]) #m-cal,html:not([data-cmode="gyro"]) #gyro-hud{display:none}
-
-/* Live Gyro Horizon Steering Arc */
-#gyro-hud{
-  appearance:none;padding:0;position:relative;width:128px;height:14px;min-height:14px;border-radius:99px;background:rgba(6,10,16,.55);
-  border:1px solid rgba(255,255,255,.16);overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:none;
-}
-#gyro-hud::after{content:'';position:absolute;inset:-14px -8px}
-#gyro-hud::before{content:'';position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:rgba(255,255,255,.45);z-index:2}
-#gyro-fill{position:absolute;left:50%;top:2px;bottom:2px;width:50%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgba(89,210,255,.35),#59d2ff)}
-#gyro-dot{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 8px #59d2ff;z-index:3;will-change:transform}
-#gyro-hud.is-center #gyro-dot{background:#ffb21f;box-shadow:0 0 8px #ffb21f}
-
-/* Left Thumb Zone */
-#m-left{
-  position:absolute;left:var(--safe-l);bottom:var(--safe-b);transform-origin:0 100%;transform:scale(var(--ctrl-s));
-  display:flex;align-items:flex-end;gap:12px;pointer-events:none;
-}
-.m-gyro-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-html:not([data-cmode="gyro"]) .m-gyro-col{display:none}
-html:not([data-cmode="wheel"]) #m-wheel-wrap{display:none}
-html:not([data-cmode="slide"]) #m-slide-pad{display:none}
-
-/* Left-Thumb Gyro Drift Paddle */
-#m-drift-l{
-  width:118px;height:86px;border-radius:10px 20px 10px 10px;transform:skewX(-8deg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  border-color:rgba(255,178,31,.42);
-}
-#m-drift-l b{font:800 20px/1 BC;letter-spacing:.05em;transform:skewX(8deg)}
-#m-drift-l small{font:600 12px/1 BC;color:#ffb21f;transform:skewX(8deg)}
-#m-drift-l.is-down{border-color:#ffb21f;background:linear-gradient(165deg,rgba(255,178,31,.38),rgba(20,14,6,.9));box-shadow:0 0 24px rgba(255,178,31,.42);transform:skewX(-8deg) scale(.95)}
-
-/* Virtual Rotating Carbon-Glass Steering Wheel */
-#m-wheel-wrap{
-  width:162px;height:162px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;touch-action:none;
-  background:radial-gradient(circle,rgba(12,16,24,.18) 38%,rgba(12,16,24,.55) 72%,rgba(255,255,255,.08) 100%);
-  border:1.5px solid rgba(255,255,255,.16);
-}
-#m-wheel-wrap.is-active{border-color:rgba(89,210,255,.55);box-shadow:0 0 26px rgba(89,210,255,.22)}
-#m-wheel{width:142px;height:142px;will-change:transform;pointer-events:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.7))}
-
-/* Analog Dynamic Thumb Slide Steering Pad */
-#m-slide-pad{
-  position:relative;width:196px;height:112px;border-radius:14px;pointer-events:auto;touch-action:none;
-  background:linear-gradient(180deg,rgba(12,16,24,.55),rgba(7,10,16,.78));border:1px solid rgba(255,255,255,.2);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;
-}
-#m-slide-pad.is-active{border-color:#59d2ff;box-shadow:0 0 20px rgba(89,210,255,.22)}
-.slide-label{font:700 12px/1 BC;letter-spacing:.12em;color:rgba(255,255,255,.52);text-transform:uppercase}
-.slide-track{position:relative;width:140px;height:14px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);overflow:visible}
-.slide-track::before{content:'';position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:rgba(255,255,255,.45)}
-#m-slide-fill{position:absolute;left:50%;top:2px;bottom:2px;width:50%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgba(89,210,255,.35),#59d2ff);border-radius:99px}
-#m-slide-knob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#82dcff 60%,#1c5b8c);box-shadow:0 0 14px rgba(89,210,255,.7);border:1.5px solid #fff;will-change:transform}
-
-/* Right Thumb Zone (Pedals + Nitro + Drift + SlowMo) */
-#m-right{
-  position:absolute;right:var(--safe-r);bottom:var(--safe-b);transform-origin:100% 100%;transform:scale(var(--ctrl-s));
-  display:grid;grid-template-columns:72px 76px 84px;grid-template-rows:62px 118px;gap:10px;align-items:end;pointer-events:none;
-}
-html[data-cmode="gyro"] #m-drift-r,html[data-cmode="gyro"] #m-slow-r{visibility:hidden;pointer-events:none}
-
-/* Gas & Brake Pedals */
-.m-pedal{
-  position:relative;overflow:hidden;border-radius:8px;transform:skewX(-9deg);
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;gap:3px;
-}
-.m-pedal b,.m-pedal small{position:relative;z-index:2;transform:skewX(9deg);pointer-events:none}
-.m-pedal b{font:800 18px/1 BC;letter-spacing:.05em}
-.m-pedal small{font:600 11px/1 BC;opacity:.72}
-.m-pedal-fill{
-  position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:50% 100%;transform:scaleY(0);
-  pointer-events:none;will-change:transform;z-index:1;
-}
-#m-gas{grid-column:3;grid-row:2;height:126px;border-color:rgba(255,255,255,.32)}
-#m-gas .m-pedal-fill{background:linear-gradient(0deg,rgba(89,210,255,.22),rgba(255,255,255,.42))}
-#m-gas.is-down{border-color:#fff;box-shadow:0 0 22px rgba(255,255,255,.28)}
-#m-gas.is-nitro-drag{border-color:#59d2ff;box-shadow:0 0 26px rgba(89,210,255,.65)}
-html.m-autogas #m-gas{border-color:rgba(89,210,255,.38)}
-html.m-autogas #m-gas small::after{content:' · AUTO'}
-
-#m-brake{grid-column:2;grid-row:2;height:94px;border-color:rgba(255,60,40,.38)}
-#m-brake .m-pedal-fill{background:linear-gradient(0deg,rgba(255,50,32,.25),rgba(255,70,48,.65))}
-#m-brake.is-down{border-color:#ff4536;box-shadow:0 0 22px rgba(255,50,32,.48)}
-
-/* Nitro & Drift & SlowMo Action Buttons */
-.m-act{
-  position:relative;overflow:hidden;border-radius:9px;transform:skewX(-9deg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-}
-.m-act b,.m-act small{position:relative;z-index:2;transform:skewX(9deg);pointer-events:none}
-.m-act b{font:800 15px/1 BC;letter-spacing:.05em}
-.m-act small{font:600 11px/1 BC;opacity:.72}
-
-#m-nitro{grid-column:3;grid-row:1;width:84px;height:62px;border-color:rgba(89,210,255,.48)}
-#m-nitro b{color:#a8ecff}
-#m-nitro-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#1a78ff,#7be6ff);transform-origin:0 50%;transform:scaleX(1);box-shadow:0 0 10px #59d2ff}
-#m-nitro.is-down,#m-nitro.is-drag-lit{border-color:#fff;background:linear-gradient(165deg,rgba(45,165,255,.48),rgba(8,22,42,.92));box-shadow:0 0 26px rgba(89,210,255,.65);transform:skewX(-9deg) scale(.95)}
-#m-nitro.is-empty{opacity:.38}
-
-#m-drift-r{grid-column:2;grid-row:1;width:76px;height:62px;border-color:rgba(255,178,31,.42)}
-#m-drift-r b{color:#ffd27a}
-#m-drift-r.is-down{border-color:#ffb21f;background:linear-gradient(165deg,rgba(255,178,31,.42),rgba(24,16,6,.92));box-shadow:0 0 22px rgba(255,178,31,.48);transform:skewX(-9deg) scale(.95)}
-
-.m-slow-btn{width:70px;height:54px;border-color:rgba(255,210,102,.35)}
-#m-slow-r{grid-column:1;grid-row:2;align-self:end}
-.m-slow-btn b{color:#ffe4a3;font-size:13px}
-.m-slow-ring{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,178,31,.26) var(--p,100%),transparent 0);pointer-events:none;z-index:1}
-.m-slow-btn.is-down{border-color:#ffb21f;box-shadow:0 0 20px rgba(255,178,31,.45);transform:skewX(-9deg) scale(.95)}
-.m-slow-btn.is-empty{opacity:.38}
-
-/* ---- Settings Popover Sheet ---- */
-.m-sheet{
-  position:fixed;inset:0;margin:auto;width:min(420px,92dvw);max-height:min(88dvh,420px);overflow-y:auto;
-  display:none;flex-direction:column;gap:14px;padding:18px 20px;border-radius:12px;
-  border:1px solid rgba(255,255,255,.22);background:rgba(10,13,20,.94);color:#fff;
-  box-shadow:0 18px 60px rgba(0,0,0,.85);z-index:70;font-family:BC,"Arial Narrow",sans-serif;
-}
-.m-sheet.is-open{display:flex}
-@supports selector(:popover-open){
-  .m-sheet:popover-open{display:flex}
-  .m-sheet::backdrop{background:rgba(4,6,11,.64);backdrop-filter:blur(4px)}
-}
-.m-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.m-sheet-head h2{font:800 24px/1 BC;text-transform:uppercase;letter-spacing:.04em}
-.m-row{display:flex;flex-direction:column;gap:6px}
-.m-row-inline{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
-.m-label{display:flex;justify-content:space-between;font:700 15px/1.1 BC;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.86)}
-.m-label b{color:#ffb21f}
-.m-sheet input[type="range"]{width:100%;accent-color:#ffb21f;min-height:32px}
-.m-switch{width:48px;height:28px;accent-color:#ffb21f;cursor:pointer}
-.m-live-meter{position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.16)}
-.m-live-meter::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.45)}
-#m-live-bar{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#59d2ff;box-shadow:0 0 10px #59d2ff}
-.m-sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.m-sheet-actions .m-pill{flex:1;min-width:120px}
-
-/* ---- Non-Intrusive Toast ---- */
-#mtoast{
-  position:fixed;left:50%;top:calc(var(--safe-t,12px) + 64px);transform:translate(-50%,-8px);
-  padding:8px 18px;border-radius:99px;background:rgba(10,14,22,.86);border:1px solid rgba(255,178,31,.45);
-  font:700 14px/1 BC;letter-spacing:.06em;text-transform:uppercase;color:#ffe6ad;
-  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:75;
-}
-#mtoast.is-shown{opacity:1;transform:translate(-50%,0)}
-
-/* ---- Garage ---- */
-.kb-gar{pointer-events:auto;margin-top:22px;appearance:none;border:0;background:none;color:#fff;font:800 20px/1 BC,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;gap:8px;align-items:center;cursor:pointer;text-shadow:0 2px 10px #000;padding:8px 12px}
-.kb-gar:hover,.kb-gar:focus-visible{color:#ffb21f;outline:none}
-html.in-garage #mstart,html.in-garage #rotate-gate,html.in-garage #kb{display:none!important}
-#garage{position:fixed;top:0;right:0;bottom:0;width:min(440px,44vw);z-index:60;display:flex;flex-direction:column;gap:12px;
-  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 22px;
-  background:linear-gradient(270deg,rgba(6,8,12,.94) 70%,rgba(6,8,12,0));color:#fff;font-family:BC,"Arial Narrow",sans-serif;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;user-select:none}
-#garage.off{transform:translateX(104%);opacity:0;pointer-events:none}
-#garage header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-#garage header small{font:700 14px/1 BC;letter-spacing:.18em;text-transform:uppercase;color:#ffb21f}
-#garage h2{font:800 clamp(30px,5vh,44px)/1 BC;text-transform:uppercase;letter-spacing:.02em;margin-top:4px}
-#garage header p{font:600 16px/1.2 BC;color:rgba(255,255,255,.62);text-transform:uppercase;letter-spacing:.05em}
-#gar-done{min-height:44px;padding:10px 22px;font-size:17px}
-#gar-tabs{display:flex;gap:4px;flex-wrap:wrap}
-#gar-tabs button,.g-ch button,.g-lv button,.g-reset{appearance:none;min-height:40px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.78);
-  font:800 14px/1 BC,"Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;transform:skewX(-10deg);cursor:pointer;transition:background .12s,border-color .12s,color .12s}
-#gar-tabs button span,.g-ch button span,.g-lv button span{display:inline-block;transform:skewX(10deg)}
-#gar-tabs button:hover,.g-ch button:hover,.g-lv button:hover{border-color:rgba(255,255,255,.4);color:#fff}
-#gar-tabs button.is-on,.g-ch button.is-on{border-color:#ffb21f;color:#ffb21f;background:rgba(255,178,31,.14)}
-#garage button:focus-visible{outline:2px solid #ffb21f;outline-offset:2px}
-#gar-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
-.g-row h3{font:700 14px/1 BC;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:9px}
-.g-ch,.g-lv{display:flex;gap:6px;flex-wrap:wrap}
-.g-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
-.g-ch+.g-sw{margin-top:10px}
-.g-sw button{appearance:none;aspect-ratio:1;min-height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;
-  background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 60%,#000) 100%);transition:transform .12s,border-color .12s}
-.g-sw button:hover{transform:scale(1.08)}
-.g-sw button.is-on{border-color:#ffb21f;box-shadow:0 0 0 3px rgba(255,178,31,.3)}
-.g-lv button{flex:1;min-width:64px;padding:8px 6px}
-.g-lv button.is-on{background:rgba(89,210,255,.16);border-color:rgba(89,210,255,.5);color:#bfeaff}
-.g-lv button.is-cur{background:rgba(89,210,255,.32);border-color:#59d2ff;color:#fff}
-.g-car{appearance:none;display:grid;gap:4px;text-align:left;padding:14px 16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;transform:skewX(-6deg);position:relative;overflow:hidden}
-.g-car>*{transform:skewX(6deg)}
-.g-car b{font:800 26px/1 BC;text-transform:uppercase;letter-spacing:.02em}
-.g-car small{font:600 15px/1 BC;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em}
-.g-car i{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:#ffb21f;opacity:.55}
-.g-car.is-on{border-color:#ffb21f;background:rgba(255,178,31,.12)}
-.g-car:hover{border-color:rgba(255,255,255,.4)}
-.g-note{font:600 16px/1.3 BC;color:rgba(255,255,255,.6)}
-.g-reset{align-self:flex-start;margin-top:4px;color:rgba(255,255,255,.6);background:none}
-.g-reset:hover{color:#fff;border-color:rgba(255,255,255,.4)}
-#gar-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
-#gar-stats div{display:grid;gap:5px}
-#gar-stats span{font:700 13px/1 BC;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-#gar-stats i{display:block;height:6px;background:rgba(255,255,255,.1);transform:skewX(-20deg);position:relative;overflow:hidden}
-#gar-stats i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,#ffb21f,#ffd166);transition:width .3s}
-@media (max-height:520px){#garage{width:min(400px,50vw);gap:8px}#garage h2{font-size:26px}#garage header p{font-size:13px}#gar-tabs button,.g-ch button,.g-lv button{min-height:36px;padding:6px 9px;font-size:13px}.g-sw{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}.g-sw button{min-height:34px}#gar-stats{gap:5px 12px;padding-top:8px}.g-car b{font-size:20px}}
-@media (prefers-reduced-motion:reduce){#garage{transition:none}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="ui.css"></head><body>
 <canvas id="c"></canvas>
-<div id="hud" class="off"><div id="edge"></div><div id="hurt"></div><canvas id="dial"></canvas><canvas id="map"></canvas><canvas id="pol"></canvas><div id="money"><b id="cash">0</b><div id="takes"></div></div><div id="calls"></div></div>
-<div class="off" id="kb"><b>Press any key</b><p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Drive</span><span><kbd>Space</kbd>Drift</span><span><kbd>Shift</kbd>Nitro</span><span><kbd>F</kbd>Slow motion</span><span><kbd>B</kbd>Look back</span><span><kbd>C</kbd>Camera</span><span><kbd>R</kbd>Restart</span></p><button id="kb-garage" class="kb-gar" type="button"><kbd>G</kbd>Garage</button></div>
+<!-- driving screen -->
+<div id="hud" class="off">
+  <div id="edge"></div><div id="hurt"></div>
+  <canvas id="dial"></canvas>
+  <div id="mapwrap"><canvas id="map"></canvas><div id="map-text"></div></div>
+  <div id="pol"><div id="stars"></div><div id="chase"><span>Busted</span><i><b id="chase-bar"></b></i><span>Escape</span></div><p id="pol-text"></p></div>
+  <div id="money"><b id="cash">0</b><div id="takes"></div></div>
+  <div id="calls"></div>
+</div>
 
-<!-- Garage -->
-<div id="garage" class="off" role="dialog" aria-modal="true" aria-labelledby="gar-name">
-  <header><div><small>Garage</small><h2 id="gar-name"></h2><p id="gar-tag"></p></div><button id="gar-done" class="m-btn" type="button"><span>Done</span></button></header>
+<!-- phone controls; mobile.js puts the buttons in -->
+<div id="mctrl" hidden>
+  <div id="m-buttons"></div>
+  <button id="gyro-hud" type="button" aria-label="Centre the tilt steering"><span id="gyro-dot"></span></button>
+  <button id="m-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+  <div id="m-edit">
+    <label><span id="m-edit-name"></span><input id="m-edit-size" type="range" min="60" max="160" step="5" value="100" aria-label="Size of the chosen button"></label>
+    <label><span>Solid</span><input id="m-edit-op" type="range" min="25" max="100" step="5" aria-label="How solid the buttons are"><output id="m-edit-opv"></output></label>
+    <div><button type="button" data-e="side" aria-label="Move this panel up or down">&#8693;</button><button type="button" data-e="preset:right">Right</button><button type="button" data-e="preset:left">Left</button><button type="button" data-e="preset:four">4 fingers</button><button type="button" data-e="cancel">Cancel</button><button type="button" class="go" data-e="save">Save</button></div>
+  </div>
+</div>
+<div id="rotate-gate" hidden>
+  <div class="rot-phone" aria-hidden="true"></div>
+  <h1>Turn your phone sideways</h1>
+  <p>The controls need the wide side of the screen.</p>
+  <button id="rotate-fs" class="go-btn" type="button">Turn for me</button>
+  <button id="rotate-skip" class="link" type="button">Play upright anyway</button>
+</div>
+
+<!-- menus; ui.js draws the screens -->
+<div id="ui"></div>
+
+<!-- garage -->
+<div id="gar-stage">
+  <p id="gar-hint"></p>
+  <div id="gar-tools"><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button><button type="button" data-v="rear">Rear</button><button type="button" data-v="in" aria-label="Zoom in">+</button><button type="button" data-v="out" aria-label="Zoom out">&minus;</button><button type="button" data-v="spin" aria-pressed="false">Spin</button></div>
+</div>
+<div id="garage" class="off" role="dialog" aria-labelledby="gar-name">
+  <header><div><h2 id="gar-name"></h2><p id="gar-tag"></p></div><button id="gar-done" class="go-btn" type="button">Done</button></header>
   <nav id="gar-tabs" aria-label="Garage sections"></nav>
   <div id="gar-body"></div>
-  <div id="gar-stats" aria-label="Car numbers"></div>
-</div>
-
-<!-- Mobile Portrait Rotate Prompt -->
-<div id="rotate-gate" class="m-layer" hidden>
-  <div class="rot-phone" aria-hidden="true"></div>
-  <h1>Rotate Screen for Pursuit</h1>
-  <p>Hold your phone sideways in landscape for hyper-realistic gyro tilt and dual-thumb pedal controls.</p>
-  <button id="rotate-fs" class="m-btn" type="button"><span>Enter Landscape Fullscreen</span></button>
-  <button id="rotate-skip" class="m-link" type="button">Play in portrait anyway</button>
-</div>
-
-<!-- Mobile Landscape Start Overlay -->
-<div id="mstart" class="m-layer" hidden>
-  <div class="mstart-title">Tap to Drive</div>
-  <div class="mstart-sub">Choose steering feel &bull; Tilt, Wheel, or Analog Slide</div>
-  <div class="m-modes" role="group" aria-label="Steering mode">
-    <button type="button" class="m-chip" data-cmode="gyro"><span>Gyro Tilt</span></button>
-    <button type="button" class="m-chip" data-cmode="wheel"><span>Racing Wheel</span></button>
-    <button type="button" class="m-chip" data-cmode="slide"><span>Thumb Slide</span></button>
-  </div>
-  <button id="mstart-go" class="m-btn" type="button"><span>Start Chase</span></button>
-  <button id="mstart-garage" class="m-link" type="button">Garage</button>
-</div>
-
-<!-- Mobile In-Game Cockpit Controls -->
-<div id="mctrl" class="m-layer" hidden>
-  <div class="m-topbar">
-    <div class="m-top-pills">
-      <button id="m-cam" class="m-pill" type="button" aria-label="Switch camera view"><span>Cam</span></button>
-      <button id="m-rear" class="m-pill" type="button" aria-label="Hold to look behind"><span>Rear</span></button>
-      <button id="m-cal" class="m-pill" type="button" aria-label="Center gyro tilt">&#8982; <span>Zero</span></button>
-      <button id="m-fs" class="m-pill" type="button" aria-label="Toggle fullscreen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
-      </button>
-      <button id="m-rst" class="m-pill" type="button" aria-label="Tap twice to restart chase"><span>Reset</span></button>
-      <button id="m-set" class="m-pill" type="button" aria-label="Open mobile control settings">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-    </div>
-    <button id="gyro-hud" class="is-center" type="button" aria-label="Gyro steering gauge, tap to center">
-      <span id="gyro-fill"></span>
-      <span id="gyro-dot"></span>
-    </button>
-  </div>
-
-  <!-- Left Thumb Steering / Gyro Paddle -->
-  <div id="m-left">
-    <div class="m-gyro-col">
-      <button id="m-slow-l" class="m-act m-slow-btn" type="button" aria-label="Hold for slow motion">
-        <div id="m-slow-ring-l" class="m-slow-ring"></div>
-        <b>Slow</b>
-        <small>Hold</small>
-      </button>
-      <button id="m-drift-l" class="m-act" type="button" aria-label="Hold to drift handbrake">
-        <b>Drift</b>
-        <small>E-Brake</small>
-      </button>
-    </div>
-
-    <div id="m-wheel-wrap" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
-      <svg id="m-wheel" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(16,22,32,.78)" stroke-width="14"/>
-        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="10"/>
-        <circle cx="60" cy="60" r="45" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
-        <path d="M52 10 A50 50 0 0 1 68 10" fill="none" stroke="#ffb21f" stroke-width="10.5" stroke-linecap="butt"/>
-        <path d="M16 58 L46 58 M74 58 L104 58 M60 72 L60 105" stroke="rgba(210,220,235,.78)" stroke-width="8" stroke-linecap="round"/>
-        <circle cx="60" cy="60" r="15" fill="rgba(14,18,26,.92)" stroke="rgba(255,255,255,.38)" stroke-width="2"/>
-        <circle cx="60" cy="60" r="5" fill="#59d2ff"/>
-      </svg>
-    </div>
-
-    <div id="m-slide-pad" role="slider" aria-label="Analog steering pad" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
-      <span class="slide-label">Steer Slide</span>
-      <div class="slide-track">
-        <div id="m-slide-fill"></div>
-        <div id="m-slide-knob"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right Thumb Pedals & Thrusters -->
-  <div id="m-right">
-    <button id="m-slow-r" class="m-act m-slow-btn" type="button" aria-label="Hold for slow motion">
-      <div id="m-slow-ring" class="m-slow-ring"></div>
-      <b>Slow</b>
-      <small>Focus</small>
-    </button>
-    <button id="m-drift-r" class="m-act" type="button" aria-label="Hold to drift handbrake">
-      <b>Drift</b>
-      <small>Slide</small>
-    </button>
-    <button id="m-nitro" class="m-act" type="button" aria-label="Hold for nitro boost">
-      <div id="m-nitro-bar"></div>
-      <b>Nitro</b>
-      <small>Boost</small>
-    </button>
-    <button id="m-brake" class="m-pedal" type="button" aria-label="Brake and reverse pedal">
-      <div id="m-brake-fill" class="m-pedal-fill"></div>
-      <b>Brake</b>
-      <small>Rev</small>
-    </button>
-    <button id="m-gas" class="m-pedal" type="button" aria-label="Throttle pedal, slide up for nitro">
-      <div id="m-gas-fill" class="m-pedal-fill"></div>
-      <b>Gas</b>
-      <small>&uarr; Nitro</small>
-    </button>
-  </div>
-</div>
-
-<!-- Mobile Control Settings Sheet -->
-<div id="m-sheet" class="m-sheet" popover="auto" role="dialog" aria-label="Mobile driving controls">
-  <div class="m-sheet-head">
-    <h2>Driving Controls</h2>
-    <button id="m-sheet-close" class="m-pill" type="button"><span>Resume</span></button>
-  </div>
-  <div class="m-row">
-    <div class="m-label"><span>Steering Type</span></div>
-    <div class="m-modes">
-      <button type="button" class="m-chip" data-cmode="gyro"><span>Gyro Tilt</span></button>
-      <button type="button" class="m-chip" data-cmode="wheel"><span>Racing Wheel</span></button>
-      <button type="button" class="m-chip" data-cmode="slide"><span>Thumb Slide</span></button>
-    </div>
-  </div>
-  <div id="m-gyro-group" class="m-row">
-    <div class="m-label"><span>Live Tilt Angle</span><b id="m-live-text">0.0&deg;</b></div>
-    <div class="m-live-meter"><div id="m-live-bar"></div></div>
-    <div class="m-label"><span>Max Lock Angle (Sensitivity)</span><b id="m-sens-val">32&deg;</b></div>
-    <input id="m-sens" type="range" min="18" max="48" step="1" value="32">
-    <div class="m-label"><span>Center Deadzone</span><b id="m-dz-val">2.5&deg;</b></div>
-    <input id="m-dz" type="range" min="0" max="6" step="0.5" value="2.5">
-  </div>
-  <label class="m-row-inline">
-    <span class="m-label"><span>Auto-Gas (Coast Without Holding Gas)</span></span>
-    <input id="m-autogas" class="m-switch" type="checkbox">
-  </label>
-  <label class="m-row-inline">
-    <span class="m-label"><span>Haptic Feedback</span></span>
-    <input id="m-haptics" class="m-switch" type="checkbox" checked>
-  </label>
-  <div class="m-sheet-actions">
-    <button id="m-sheet-cal" class="m-pill" type="button"><span>Center Gyro Now</span></button>
-    <button id="m-sheet-rst" class="m-pill" type="button"><span>Restart Chase</span></button>
-  </div>
+  <div id="gar-stats"></div>
 </div>
 
 <div id="mtoast" role="status" aria-live="polite"></div>

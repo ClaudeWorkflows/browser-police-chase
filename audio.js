@@ -2,7 +2,7 @@
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),R=Math.random;
 export class Snd{
   constructor(pack,ctx){const A=this.A=ctx||new (window.AudioContext||window.webkitAudioContext)();const G=(v,to)=>{const g=A.createGain();g.gain.value=v;if(to)g.connect(to);return g};this.G=G;
-    const cp=A.createDynamicsCompressor();cp.threshold.value=-9;cp.knee.value=9;cp.ratio.value=7;cp.attack.value=.002;cp.release.value=.16;cp.connect(A.destination);const m=this.m=G(.0001,cp);m.gain.setValueAtTime(.0001,A.currentTime);m.gain.linearRampToValueAtTime(.72,A.currentTime+.9);
+    const cp=A.createDynamicsCompressor();cp.threshold.value=-9;cp.knee.value=9;cp.ratio.value=7;cp.attack.value=.002;cp.release.value=.16;const vo=this.vo=G(1,A.destination);cp.connect(vo);const m=this.m=G(.0001,cp);m.gain.setValueAtTime(.0001,A.currentTime);m.gain.linearRampToValueAtTime(.72,A.currentTime+.9);
     // street echo: a short tail with two slaps from the house fronts
     const ir=A.createBuffer(2,A.sampleRate*1.1,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/A.sampleRate;l+=((R()*2-1)-l)*(.55-.4*Math.min(1,t));d[i]=l*Math.exp(-t*5.2)*(t<.018?0:.5)+(Math.abs(t-.062-c*.011)<.0012?(R()*2-1)*.8:0)+(Math.abs(t-.118+c*.014)<.002?(R()*2-1)*.4:0)}}
     const cv=A.createConvolver();cv.buffer=ir;cv.connect(m);this.echo=G(.35,cv);

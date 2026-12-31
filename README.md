@@ -8,7 +8,7 @@ A night street race with the police behind you. Rain, nitro, roadblocks, and car
 
 **[Play it here](https://claudeworkflows.github.io/browser-police-chase/)**
 
-Use a computer with a keyboard, in Chrome, Edge, Safari or Firefox.
+Use a computer with a keyboard or a phone, in Chrome, Edge, Safari or Firefox.
 
 | Key | What it does |
 | --- | --- |
@@ -18,12 +18,13 @@ Use a computer with a keyboard, in Chrome, Edge, Safari or Firefox.
 | F | Slow motion |
 | B | Look back |
 | C | Change camera |
+| M | City map |
 | R | Restart |
-| G | Garage (on the start screen) |
+| Esc | Pause |
 
 ## Garage
 
-Press G on the start screen, or tap Garage on a phone. Pick a car and change its paint, wheels, spoiler, ride height, window tint and performance. Everything is free, and your choices are saved in the browser.
+Open it from the main menu. Drag to turn the car, scroll or pinch to zoom. Pick a car and change its paint, wheels, spoiler, ride height, window tint and performance. Everything is free, and your choices are saved in the browser.
 
 ## Run it on your own computer
 
@@ -34,6 +35,12 @@ python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000`. Opening `index.html` by double click does not work, because browsers block the game's files that way.
+
+## On a phone
+
+Put a thumb anywhere on the left half to steer. Slide the other thumb from Gas to Nitro or Drift to use both at once, and drag on an empty spot to look around. Tap the small map for the whole city.
+
+In Settings, Touch controls you can choose a thumb stick, a steering wheel, arrows or tilting the phone, and move and resize every button.
 
 ## Add a car
 
