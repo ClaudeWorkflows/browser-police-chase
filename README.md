@@ -19,6 +19,11 @@ Use a computer with a keyboard, in Chrome, Edge, Safari or Firefox.
 | B | Look back |
 | C | Change camera |
 | R | Restart |
+| G | Garage (on the start screen) |
+
+## Garage
+
+Press G on the start screen, or tap Garage on a phone. Pick a car and change its paint, wheels, spoiler, ride height, window tint and performance. Everything is free, and your choices are saved in the browser.
 
 ## Run it on your own computer
 
@@ -30,10 +35,17 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`. Opening `index.html` by double click does not work, because browsers block the game's files that way.
 
+## Add a car
+
+1. Get a car model as a `.glb` file. Check that its licence lets you share it.
+2. In `tools/car-convert`, add a rule to `convert.mjs` that says which material is paint, glass, lamps and so on, then run `npm install` and `node convert.mjs car.glb rulename ../../a/car.json`.
+3. Add the car to `CARS` in `cars.js` with the wheel and lamp places the tool prints.
+
 ## Credits
 
 **Cars (Sketchfab)**
 - [BMW M3 GTR E46 NFS Mostwanted](https://sketchfab.com/3d-models/bmw-m3-gtr-e46-nfs-mostwanted-7f08ad131a694fc0b8c8d74856724773) by [Alex.Ka.](https://sketchfab.com/Alex.Ka.), licence [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes: fewer triangles, badges and plate text removed, new materials. The police car is the same model with a new black and white paint and a light bar.
+- [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), based on a public domain model by Unity Fan. Changes: fewer triangles, interior, textures and logos removed, new materials.
 
 **City, trees and surfaces**
 - Models, textures and photos from [Poly Haven](https://polyhaven.com), CC0.

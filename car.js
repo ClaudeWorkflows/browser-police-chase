@@ -78,7 +78,8 @@ class Shell{
 
 // black and white police paint, drawn from the position on the body; the word on the doors comes from a small drawn picture
 const word=()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,256);x.fillStyle='#fff';x.font='800 230px BC, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('POLICE',512,140,900);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
-export function loadCar(parts,kind,tex,cop){tex0=tex;
+// spec (optional): wheel places and tyre size of a car that is not built in; see cars.js
+export function loadCar(parts,kind,tex,cop,spec){tex0=tex;
   const M={}; const S=(n,o,ex)=>{const m=new T.MeshStandardMaterial(o);m.name=kind+(cop?'cop':'')+n;return M[n]=mark(m,ex)};
   const paint=new T.MeshPhysicalMaterial(kind=='gtr'?{color:0xffffff,metalness:.55,roughness:.34,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.0}:{metalness:.05,roughness:.5,clearcoat:.42,clearcoatRoughness:.22,envMapIntensity:.7}); paint.name=kind+'paint';
   if(kind=='bmw'){paint.map=tex.bmw_d;paint.color.setScalar(.50);paint.metalness=.50;paint.roughness=.36;paint.clearcoat=1;paint.clearcoatRoughness=.05;paint.envMapIntensity=1.15}
@@ -100,22 +101,23 @@ export function loadCar(parts,kind,tex,cop){tex0=tex;
     .replace('#include <map_fragment>',`vec3 silver=vec3(.50,.52,.545),blue=vec3(.004,.045,.27); vec3 n0=normalize(oN); float up=smoothstep(.55,.75,n0.y);
       float q=oP.z*1.+oP.y*1.55; float side=bx(q,1.02,9.); side=max(side,bx(q,.86,.95)); side=max(side,bx(q,.70,.79)*.999); side=max(side,bx(q,.58,.63));
       side*=1.-bx(oP.y-.16*(oP.z+2.)*.18,.47,.50);
-      float ax=abs(oP.x); float top=max(bx(ax,.13,.40),bx(ax,.44,.47)); float b=mix(side,top,up); diffuseColor.rgb=mix(silver,blue,b);`)}:null);
+      float ax=abs(oP.x); float top=max(bx(ax,.13,.40),bx(ax,.44,.47)); float b=mix(side,top,up); diffuseColor.rgb=mix(silver,blue,b);`)}:fill);
   S('black',{color:0x07080a,roughness:.5,metalness:.1,envMapIntensity:.55}); S('chrome',{color:0xb9bec2,metalness:1,roughness:.2}); 
   S('glass',{color:0x020303,roughness:.10,metalness:0,envMapIntensity:.8,side:T.DoubleSide}); S('head',{color:0xcfd6da,metalness:.6,roughness:.12,emissive:0xfff2d8,emissiveIntensity:NIGHT?6:kind=='gtr'?1.2:2.2});
   S('tail',{color:0x300404,roughness:.3,emissive:0xff1206,emissiveIntensity:1.2}); S('plate',{color:NIGHT?0x54565a:0xcfd2cc,roughness:.6});
   const tg=S('tailglass',{color:0x5a0503,roughness:.06,transparent:true,opacity:.42}); const cl=S('clear',{color:0xffffff,roughness:.03,transparent:true,opacity:.14});
   for(const m of[tg,cl])Object.assign(m,{blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,depthWrite:false}),m.onBeforeCompile=()=>{};
-  S('W_tyre',{color:0x0c0c0d,roughness:.78,envMapIntensity:.6,side:T.DoubleSide}); S('W_rim',{color:kind=='gtr'?0x9aa0a6:0x2c2e31,metalness:.95,roughness:.28}); S('W_disc',{color:0x6d6f70,metalness:1,roughness:.35}); S('W_cal',{color:kind=='gtr'?0x0b2f9a:0x99100c,roughness:.4});
+  S('W_tyre',{color:0x0c0c0d,roughness:.78,envMapIntensity:.6,side:T.DoubleSide}); S('W_rim',{color:kind=='gtr'?0x9aa0a6:0x2c2e31,metalness:.95,roughness:.28}); S('W_disc',{color:0x6d6f70,metalness:1,roughness:.35}); S('W_cal',{color:kind=='gtr'?0x0b2f9a:0x99100c,roughness:.4}); S('W_hub',{color:0x16181b,metalness:.7,roughness:.35});
   if(kind=='bmw'){const t=tex.bmw_t;S('trim',{map:t,roughness:.55,metalness:.1,envMapIntensity:.6});S('metal',{map:t,roughness:.38,metalness:.8,envMapIntensity:.8});S('W_rim',{map:t,color:0xffffff,metalness:.7,roughness:.42,envMapIntensity:.85});M.W_hub=M.W_rim;S('W_disc',{map:t,metalness:.9,roughness:.35});S('W_cal',{map:t,roughness:.4});
     if(cop)S('W_rim',{color:0x1c1e21,metalness:.8,roughness:.42,envMapIntensity:.8}),M.W_hub=M.W_rim;
     S('head',{map:t,emissiveMap:t,metalness:.3,roughness:.12,emissive:0xfff2d8,emissiveIntensity:NIGHT?5:1.2});S('tail',{map:t,emissiveMap:t,roughness:.12,emissive:0xff2a14,emissiveIntensity:1.2})}
   const geos={}; for(const m of parts)geos[m.name]=shape(m);
   const PT={};for(const n in geos)if(!n.startsWith('W_')){const g=geos[n];PT[n]=split(kind,n,g);if(n=='paint'||n=='glass'){g.setAttribute('aO',g.attributes.position.clone());g.setAttribute('aD',new T.BufferAttribute(new Float32Array(g.attributes.position.count),1))}}
   // clean round tyre: tread, shoulder, side wall with raised rings
-  { const r={gtr:.349,vet:.328,bmw:.322}[kind],w={gtr:.150,vet:.138,bmw:.118}[kind],b=r-(kind=='bmw'?.056:.072);const pf=[[b,-w*.80],[b+.012,-w*.93],[r-.045,-w*1.0],[r-.022,-w*.97],[r-.008,-w*.86],[r,-w*.66]];for(const g of[-.42,-.14,.14,.42])pf.push([r,w*(g-.035)],[r-.009,w*(g-.03)],[r-.009,w*(g+.03)],[r,w*(g+.035)]);pf.push([r,w*.66],[r-.008,w*.86],[r-.022,w*.97],[r-.045,w],[b+.012,w*.93],[b,w*.80]);
+  { const r=spec?.tyre?.r??{gtr:.349,vet:.328,bmw:.322}[kind],w=spec?.tyre?.w??{gtr:.150,vet:.138,bmw:.118}[kind],b=spec?.tyre?.b??r-(kind=='bmw'?.056:.072);const pf=[[b,-w*.80],[b+.012,-w*.93],[r-.045,-w*1.0],[r-.022,-w*.97],[r-.008,-w*.86],[r,-w*.66]];for(const g of[-.42,-.14,.14,.42])pf.push([r,w*(g-.035)],[r-.009,w*(g-.03)],[r-.009,w*(g+.03)],[r,w*(g+.035)]);pf.push([r,w*.66],[r-.008,w*.86],[r-.022,w*.97],[r-.045,w],[b+.012,w*.93],[b,w*.80]);
     const g=new T.LatheGeometry(pf.map(p=>new T.Vector2(...p)),56);g.rotateZ(Math.PI/2);if(kind=='bmw')g.translate(-.012,0,0);geos.W_tyre=g }
-  const wh=kind=='bmw'?{x:.822,y:.322,zf:-1.389,zr:1.389,r:.322}:kind=='gtr'?{x:.8555,y:.35,zf:-1.348,zr:1.351,r:.349}:{x:.836,y:.334,zf:-1.310,zr:1.312,r:.328};
+  if(!geos.W_cal){const g=new T.BoxGeometry(.07,.15,.075);g.translate(-.005,(spec?.tyre?.b??.3)*.52,0);g.rotateX(-.75);geos.W_cal=g} // a plain caliper for cars that come without one
+  const wh=spec?.wh||(kind=='bmw'?{x:.822,y:.322,zf:-1.389,zr:1.389,r:.322}:kind=='gtr'?{x:.8555,y:.35,zf:-1.348,zr:1.351,r:.349}:{x:.836,y:.334,zf:-1.310,zr:1.312,r:.328});
   return()=>{ const root=new T.Group(),body=new T.Group();root.add(body); const mats={...M,tail:M.tail.clone()}; mats.tail.onBeforeCompile=M.tail.onBeforeCompile;mats.tail.customProgramCacheKey=M.tail.customProgramCacheKey;
     const ms=[];for(const n in geos)if(!n.startsWith('W_')){const b=geos[n],g=new T.BufferGeometry();for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);g.setIndex(b.index);g.boundingSphere=b.boundingSphere;const m=new T.Mesh(g,mats[n]);m.base=b;m.name2=n;ms.push(m);m.castShadow=['paint','black','glass','trim'].includes(n);m.receiveShadow=n!='clear';m.layers.enable(1);body.add(m)}
     const wheels=[]; for(const[x,z]of[[-1,wh.zf],[1,wh.zf],[-1,wh.zr],[1,wh.zr]]){const h=new T.Group(),sp=new T.Group();h.position.set(x*wh.x,wh.y,z);const fl=new T.Group();if(x>0)fl.rotation.y=Math.PI;h.add(fl);fl.add(sp);
@@ -126,7 +128,7 @@ export function loadCar(parts,kind,tex,cop){tex0=tex;
       const g=new T.Group();g.position.set(0,1.305,.12);body.add(g);const bx=(w,h,d,m,x,y=0)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,0);q.layers.enable(1);q.castShadow=true;g.add(q);return q};
       const R=mark(new T.MeshStandardMaterial({color:0x4a0303,roughness:.15,emissive:0xff1508})),B=mark(new T.MeshStandardMaterial({color:0x03083f,roughness:.15,emissive:0x1b45ff}));R.name='lr';B.name='lb';
       bx(1.16,.045,.27,mats.black,0,-.05);bx(.5,.10,.25,R,-.3,.02);bx(.5,.10,.25,B,.3,.02);bx(.09,.10,.25,mats.black,0,.02);bar={R,B,g}}
-    return{root,body,wheels,mats,bar,kind,cop,ao,shell:new Shell(body,ms,PT,mats)}}}
+    return{root,body,wheels,mats,bar,kind,cop,ao,spec,shell:new Shell(body,ms,PT,mats)}}}
 
 const AO=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
   vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -141,7 +143,7 @@ export class Car{
     if(this.parked){const f=Math.exp(-dt*(1.1));const k=Math.max(0,1-5.5*dt/Math.max(Math.hypot(this.vx,this.vz),.01));this.vx*=k;this.vz*=k;this.spin*=f;this.yaw+=this.spin*dt;this.x+=this.vx*dt;this.z+=this.vz*dt;vF*=k}
     else{
       const top=this.max*(c.nitro?1.16:1); let a=0;
-      if(c.throttle)a+=c.throttle*this.acc*Math.max(-.4,1-Math.pow(Math.max(vF,0)/top,2.2))*(this.shift>0?.35:1); if(c.nitro&&c.throttle)a+=6.5*Math.max(0,1-vF/top);
+      if(c.throttle)a+=c.throttle*this.acc*Math.max(-.4,1-Math.pow(Math.max(vF,0)/top,2.2))*(this.shift>0?.35:1); if(c.nitro&&c.throttle)a+=6.5*(this.nk||1)*Math.max(0,1-vF/top);
       if(c.brake)a-=vF>1?19*c.brake:(vF>-11?7*c.brake:0); if(!c.throttle&&!c.brake)a-=Math.sign(vF)*Math.min(sp/dt,1.6); a-=vF*sp*.00035; vF+=a*dt;
       const mx=.055+.50*Math.exp(-sp/15); this.steer+=(c.steer*mx-this.steer)*Math.min(1,dt*(Math.abs(c.steer)>.05?6.5:9));
       const hb=c.hand&&sp>8; if(hb)vF-=Math.sign(vF)*6*dt;
@@ -158,13 +160,13 @@ export class Car{
     fx=-Math.sin(this.yaw);fz=-Math.cos(this.yaw);this.vF=this.vx*fx+this.vz*fz;this.vL=-this.vx*fz+this.vz*fx;
     // body movement
     const ac=(this.vF-v0)/Math.max(dt,.001); this.brake=c.brake&&this.vF>1||c.hand?1:0; const lat=(this.yr||0)*this.vF;
-    const sg=(k,v,t)=>{this[v]+=((t-this[k])*110-this[v]*11)*dt;this[k]+=this[v]*dt};sg('pitch','pv',Math.max(-.035,Math.min(.03,ac*.0022)));sg('roll','rv',Math.max(-.055,Math.min(.055,-lat*.0032)));sg('heave','hv',0);
+    const su=this.susp||1,sg=(k,v,t)=>{this[v]+=((t-this[k])*110*su-this[v]*11*Math.sqrt(su))*dt;this[k]+=this[v]*dt};sg('pitch','pv',Math.max(-.035,Math.min(.03,ac*.0022/su)));sg('roll','rv',Math.max(-.055,Math.min(.055,-lat*.0032/su)));sg('heave','hv',0);
     // gearbox, for the sound and the dial
     const G=[0,.16,.28,.42,.58,.77,1.02]; const r=Math.abs(this.vF)/this.max; this.shift=Math.max(0,this.shift-dt); let gg=this.gear; if(r>G[gg]*.985&&gg<6){this.gear++;this.shift=.16}else if(gg>1&&r<G[gg-1]*.80)this.gear--; const tg=Math.min(1,.16+.84*r/G[this.gear]); this.rpm+=(Math.max(tg,c.throttle&&r<.03?.5:.15)-this.rpm)*Math.min(1,dt*9);
     this.wr+=this.vF*dt; }
   pose(t){const r=this.v.root;this.v.ao.visible=!this.rb;if(this.rb){const b=this.rb;r.quaternion.copy(b.q);r.position.copy(nv.set(0,-.5,0).applyQuaternion(b.q)).add(b.p);this.v.body.rotation.set(0,0,0);this.v.body.position.y=0;for(const w of this.v.wheels)w.sp.rotation.x=(this.wr/w.r)*(w.s>0?1:-1);this.v.mats.tail.emissiveIntensity=NIGHT?4:2.2;return}
     const y=baseY(this.x,this.z);baseN(this.x,this.z,nv);q1.setFromUnitVectors(UP,nv);q2.setFromAxisAngle(UP,this.yaw);r.quaternion.copy(q1).multiply(q2);r.position.set(this.x,y+.0,this.z);
-    const b=Math.min(1,Math.abs(this.vF)/50);this.v.body.rotation.set(this.pitch+Math.sin(t*31)*.0009*b,0,this.roll+Math.sin(t*23)*.0009*b);this.v.body.position.y=-.015+Math.max(-.09,Math.min(.12,this.heave))+Math.sin(t*27)*.0035*b;
+    const b=Math.min(1,Math.abs(this.vF)/50);this.v.body.rotation.set(this.pitch+Math.sin(t*31)*.0009*b,0,this.roll+Math.sin(t*23)*.0009*b);this.v.body.position.y=-.015+(this.ride||0)+Math.max(-.09,Math.min(.12,this.heave))+Math.sin(t*27)*.0035*b;
     for(const[k,w]of this.v.wheels.entries()){w.h.rotation.y=(k<2?-this.steer*1.5:0)+(w.bent||0)*.10;w.h.rotation.z=(w.bent||0)*.16*w.s;w.sp.rotation.x=(this.wr/w.r)*(w.s>0?1:-1)}
     this.v.mats.tail.emissiveIntensity=this.brake?16:NIGHT?4:2.2 }
 }

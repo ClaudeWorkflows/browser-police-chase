@@ -263,10 +263,68 @@ html.m-autogas #m-gas small::after{content:' · AUTO'}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:75;
 }
 #mtoast.is-shown{opacity:1;transform:translate(-50%,0)}
+
+/* ---- Garage ---- */
+.kb-gar{pointer-events:auto;margin-top:22px;appearance:none;border:0;background:none;color:#fff;font:800 20px/1 BC,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;gap:8px;align-items:center;cursor:pointer;text-shadow:0 2px 10px #000;padding:8px 12px}
+.kb-gar:hover,.kb-gar:focus-visible{color:#ffb21f;outline:none}
+html.in-garage #mstart,html.in-garage #rotate-gate,html.in-garage #kb{display:none!important}
+#garage{position:fixed;top:0;right:0;bottom:0;width:min(440px,44vw);z-index:60;display:flex;flex-direction:column;gap:12px;
+  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 22px;
+  background:linear-gradient(270deg,rgba(6,8,12,.94) 70%,rgba(6,8,12,0));color:#fff;font-family:BC,"Arial Narrow",sans-serif;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;user-select:none}
+#garage.off{transform:translateX(104%);opacity:0;pointer-events:none}
+#garage header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#garage header small{font:700 14px/1 BC;letter-spacing:.18em;text-transform:uppercase;color:#ffb21f}
+#garage h2{font:800 clamp(30px,5vh,44px)/1 BC;text-transform:uppercase;letter-spacing:.02em;margin-top:4px}
+#garage header p{font:600 16px/1.2 BC;color:rgba(255,255,255,.62);text-transform:uppercase;letter-spacing:.05em}
+#gar-done{min-height:44px;padding:10px 22px;font-size:17px}
+#gar-tabs{display:flex;gap:4px;flex-wrap:wrap}
+#gar-tabs button,.g-ch button,.g-lv button,.g-reset{appearance:none;min-height:40px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.78);
+  font:800 14px/1 BC,"Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;transform:skewX(-10deg);cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+#gar-tabs button span,.g-ch button span,.g-lv button span{display:inline-block;transform:skewX(10deg)}
+#gar-tabs button:hover,.g-ch button:hover,.g-lv button:hover{border-color:rgba(255,255,255,.4);color:#fff}
+#gar-tabs button.is-on,.g-ch button.is-on{border-color:#ffb21f;color:#ffb21f;background:rgba(255,178,31,.14)}
+#garage button:focus-visible{outline:2px solid #ffb21f;outline-offset:2px}
+#gar-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.g-row h3{font:700 14px/1 BC;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:9px}
+.g-ch,.g-lv{display:flex;gap:6px;flex-wrap:wrap}
+.g-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
+.g-ch+.g-sw{margin-top:10px}
+.g-sw button{appearance:none;aspect-ratio:1;min-height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;
+  background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 60%,#000) 100%);transition:transform .12s,border-color .12s}
+.g-sw button:hover{transform:scale(1.08)}
+.g-sw button.is-on{border-color:#ffb21f;box-shadow:0 0 0 3px rgba(255,178,31,.3)}
+.g-lv button{flex:1;min-width:64px;padding:8px 6px}
+.g-lv button.is-on{background:rgba(89,210,255,.16);border-color:rgba(89,210,255,.5);color:#bfeaff}
+.g-lv button.is-cur{background:rgba(89,210,255,.32);border-color:#59d2ff;color:#fff}
+.g-car{appearance:none;display:grid;gap:4px;text-align:left;padding:14px 16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;transform:skewX(-6deg);position:relative;overflow:hidden}
+.g-car>*{transform:skewX(6deg)}
+.g-car b{font:800 26px/1 BC;text-transform:uppercase;letter-spacing:.02em}
+.g-car small{font:600 15px/1 BC;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em}
+.g-car i{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:#ffb21f;opacity:.55}
+.g-car.is-on{border-color:#ffb21f;background:rgba(255,178,31,.12)}
+.g-car:hover{border-color:rgba(255,255,255,.4)}
+.g-note{font:600 16px/1.3 BC;color:rgba(255,255,255,.6)}
+.g-reset{align-self:flex-start;margin-top:4px;color:rgba(255,255,255,.6);background:none}
+.g-reset:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+#gar-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+#gar-stats div{display:grid;gap:5px}
+#gar-stats span{font:700 13px/1 BC;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#gar-stats i{display:block;height:6px;background:rgba(255,255,255,.1);transform:skewX(-20deg);position:relative;overflow:hidden}
+#gar-stats i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,#ffb21f,#ffd166);transition:width .3s}
+@media (max-height:520px){#garage{width:min(400px,50vw);gap:8px}#garage h2{font-size:26px}#garage header p{font-size:13px}#gar-tabs button,.g-ch button,.g-lv button{min-height:36px;padding:6px 9px;font-size:13px}.g-sw{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}.g-sw button{min-height:34px}#gar-stats{gap:5px 12px;padding-top:8px}.g-car b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){#garage{transition:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="off"><div id="edge"></div><div id="hurt"></div><canvas id="dial"></canvas><canvas id="map"></canvas><canvas id="pol"></canvas><div id="money"><b id="cash">0</b><div id="takes"></div></div><div id="calls"></div></div>
-<div class="off" id="kb"><b>Press any key</b><p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Drive</span><span><kbd>Space</kbd>Drift</span><span><kbd>Shift</kbd>Nitro</span><span><kbd>F</kbd>Slow motion</span><span><kbd>B</kbd>Look back</span><span><kbd>C</kbd>Camera</span><span><kbd>R</kbd>Restart</span></p></div>
+<div class="off" id="kb"><b>Press any key</b><p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Drive</span><span><kbd>Space</kbd>Drift</span><span><kbd>Shift</kbd>Nitro</span><span><kbd>F</kbd>Slow motion</span><span><kbd>B</kbd>Look back</span><span><kbd>C</kbd>Camera</span><span><kbd>R</kbd>Restart</span></p><button id="kb-garage" class="kb-gar" type="button"><kbd>G</kbd>Garage</button></div>
+
+<!-- Garage -->
+<div id="garage" class="off" role="dialog" aria-modal="true" aria-labelledby="gar-name">
+  <header><div><small>Garage</small><h2 id="gar-name"></h2><p id="gar-tag"></p></div><button id="gar-done" class="m-btn" type="button"><span>Done</span></button></header>
+  <nav id="gar-tabs" aria-label="Garage sections"></nav>
+  <div id="gar-body"></div>
+  <div id="gar-stats" aria-label="Car numbers"></div>
+</div>
 
 <!-- Mobile Portrait Rotate Prompt -->
 <div id="rotate-gate" class="m-layer" hidden>
@@ -287,6 +345,7 @@ html.m-autogas #m-gas small::after{content:' · AUTO'}
     <button type="button" class="m-chip" data-cmode="slide"><span>Thumb Slide</span></button>
   </div>
   <button id="mstart-go" class="m-btn" type="button"><span>Start Chase</span></button>
+  <button id="mstart-garage" class="m-link" type="button">Garage</button>
 </div>
 
 <!-- Mobile In-Game Cockpit Controls -->
