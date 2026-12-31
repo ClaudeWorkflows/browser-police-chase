@@ -8,10 +8,11 @@ export class Hud{
     // the map fades out on all sides, so it has no frame
     const c=document.createElement('canvas');c.width=330;c.height=300;const g=c.getContext('2d');g.translate(165,170);g.scale(1,.9);const f=g.createRadialGradient(0,0,40,0,0,160);f.addColorStop(0,'#000');f.addColorStop(.55,'rgba(0,0,0,.8)');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(-200,-200,400,400);this.mask=c }
   up(s,dt){ // s: speed km/h, rpm, gear, nitro, hunt, dist, ahead, bust, esc, heat, cash, dmg, x,z,yaw, cops, gx, gy, shake, t
+    const touch=document.documentElement.classList.contains('touch-ui'),lean=touch?.55:1;
     this.spd+=(s.speed-this.spd)*Math.min(1,dt*14);this.ng+=(s.rpm-this.ng)*Math.min(1,dt*18);
     // the whole screen leans with the car
-    this.lx+=(cl(-s.gx*10,-16,16)-this.lx)*Math.min(1,dt*6);this.ly+=(cl(s.gy*9,-10,12)-this.ly)*Math.min(1,dt*7);const k=s.shake*13,jx=(Math.random()-.5)*k,jy=(Math.random()-.5)*k;$('hud').style.transform=`translate3d(${(this.lx+jx).toFixed(1)}px,${(this.ly+jy).toFixed(1)}px,0)`;
-    if(this.iw!=innerWidth){this.iw=innerWidth;$('hud').style.zoom=cl(Math.min(innerWidth/1700,innerHeight/930),.62,1.3)}this.n=(this.n||0)+1;this.dial(s);if(this.n%2)this.map(s);else if(this.n%4==2)this.pol(s);
+    this.lx+=(cl(-s.gx*10*lean,-16,16)-this.lx)*Math.min(1,dt*6);this.ly+=(cl(s.gy*9*lean,-10,12)-this.ly)*Math.min(1,dt*7);const k=s.shake*13*lean,jx=(Math.random()-.5)*k,jy=(Math.random()-.5)*k;$('hud').style.transform=`translate3d(${(this.lx+jx).toFixed(1)}px,${(this.ly+jy).toFixed(1)}px,0)`;
+    if(this.iw!=innerWidth||this.ih!=innerHeight||this.tm!==touch){this.iw=innerWidth;this.ih=innerHeight;this.tm=touch;$('hud').style.zoom=touch?'':cl(Math.min(innerWidth/1700,innerHeight/930),.62,1.3)}this.n=(this.n||0)+1;this.dial(s);if(this.n%2)this.map(s);else if(this.n%4==2)this.pol(s);
     const c=this.cash,t=s.cash;if(c!=t){this.cash=Math.abs(t-c)<3?t:c+(t-c)*Math.min(1,dt*7);$('cash').textContent=Math.round(this.cash).toLocaleString('en-US')}
     $('takes').textContent=s.takes?`${s.takes} wrecked`:'';
     const v=$('edge');v.style.opacity=s.hunt&&s.dist<60?(1-s.dist/60)*.26+(s.bust>0?.4:0):0;v.className=s.t*2.6%1<.5?'r':'b';
