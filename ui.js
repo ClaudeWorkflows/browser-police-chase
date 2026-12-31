@@ -20,7 +20,7 @@ export class UI{
   show(name,opt={}){if(!opt.back&&this.at&&this.at!=name&&!opt.fresh)this.stack.push(this.at);if(opt.fresh)this.stack=[];this.at=name;this.data=opt.data??this.data;this.paint();this.o.onOpen(name);this.el.querySelector('[autofocus]')?.focus({preventScroll:true})}
   hide(){this.at=null;this.stack=[];this.el.innerHTML='';this.el.className='';delete document.documentElement.dataset.ui;cancelAnimationFrame(this.raf);this.o.onClose()}
   back(){const p=this.stack.pop();if(p)this.show(p,{back:1});else if(this.at=='pause'||this.at=='map')this.act('resume')}
-  paint(){const s=this.el.querySelector('.scroll')?.scrollTop||0,f=document.activeElement?.dataset?.do;document.documentElement.dataset.ui=this.at;this.el.className='on ui-'+this.at;this.el.innerHTML=this[this.at]();
+  paint(){if(!this.on)return;const s=this.el.querySelector('.scroll')?.scrollTop||0,f=document.activeElement?.dataset?.do;document.documentElement.dataset.ui=this.at;this.el.className='on ui-'+this.at;this.el.innerHTML=this[this.at]();
     cancelAnimationFrame(this.raf);if(this.at=='map')this.live();if(f)this.el.querySelector(`[data-do="${f}"]`)?.focus({preventScroll:true});const c=this.el.querySelector('.scroll');if(c)c.scrollTop=s;}
   act(k,v){const o=this.o;
     if(k=='start')o.start();else if(k=='resume'){this.hide();o.resume()}else if(k=='restart'){this.hide();o.restart()}else if(k=='retry'){this.hide();o.retry()}else if(k=='quit')o.quit();else if(k=='garage')o.garage();

@@ -45,7 +45,7 @@ export class Fire{
         void main(){float r=length(u*vec2(1.,.92+.08*u.y));if(r>1.)discard;vec2 q=u*1.7+s.xy*57.;q.y-=uT*5.;float t=n(q)*.6+n(q*2.3+9.)*.3+n(q*5.1-4.)*.16;float b=1.-r;float e=smoothstep(.0,.34,b*1.25-t*(.55+1.0*g)+.12*(1.-g));if(e<.004)discard;
           float hot=clamp(b*1.1+(1.-g)*.85-t*.55,0.,1.4);vec3 c=mix(vec3(.34,.026,.003),vec3(1.45,.25,.018),smoothstep(.1,.5,hot));c=mix(c,vec3(3.0,1.05,.13),smoothstep(.5,.95,hot));c=mix(c,vec3(4.6,2.9,1.1),smoothstep(.95,1.35,hot));
           vec3 bl=mix(vec3(.05,.12,1.3),vec3(.8,1.7,6.0),smoothstep(.35,1.1,hot));float k=s.w*uW*(1.-smoothstep(.55,1.,g));k=max(k,uW*(1.-smoothstep(.06,.26,g)));c=mix(c,bl,k);float a=e*smoothstep(0.,.05,g)*(1.-smoothstep(.55,1.,g))*min(1.,uP*1.4)*mix(.44,.42,s.w);gl_FragColor=vec4(c*a,a*.75);}`});
-    this.o=new T.Mesh(g,m);this.o.frustumCulled=false;this.o.renderOrder=22;this.o.layers.enable(1);scene.add(this.o)}
+    this.o=new T.Mesh(g,m);this.o.frustumCulled=false;this.o.renderOrder=22;this.o.layers.enable(1);this.o.layers.enable(2);scene.add(this.o)}
   pop(k){this.k=Math.max(this.k,k)}
   step(dt,on,yr,sp){if(on&&!this.on)this.kick=1;this.on=on;this.kick=(this.kick||0)*Math.exp(-dt*5);this.k*=Math.exp(-dt*13);if(this.k<.02)this.k=0;const w=on?1:0;this.p+=(w-this.p)*(1-Math.exp(-dt*(on?26:11)));if(this.p<.01&&!on)this.p=0;const P=Math.max(this.p,this.k);this.pw=P;this.u.uT.value+=dt;this.u.uP.value=P;this.u.uL.value=(this.p*(1.85+.8*this.kick)+this.k*.75*(1-this.p))*(.93+.14*Math.random());this.u.uW.value=this.p;this.u.uC.value+=(Math.max(-.12,Math.min(.12,(yr||0)*.10))-this.u.uC.value)*Math.min(1,dt*10);this.o.visible=P>.01}
 }

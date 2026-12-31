@@ -1,6 +1,6 @@
 // Cars: materials, own paint design, driving, bumping, police driver.
 import * as T from 'three';
-import {NIGHT,NOISE,baseY,baseN,nearest,at,tr,N,DS,W,RAIL} from './world.js';
+import {NIGHT,NOISE,LAMPS,baseY,baseN,nearest,at,tr,N,DS,W,RAIL} from './world.js';
 
 // car shapes come as whole numbers packed in text; turn them back into a mesh
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
@@ -24,7 +24,7 @@ let tex0;const mark=(m,extra)=>{const pt=m.isMeshPhysicalMaterial,gs=/glass$/.te
       float w=fwidth(d2-d1)*1.2+.012;float cr=smoothstep(w,.0,d2-d1)*smoothstep(.12,.4,vD);float cr2=smoothstep(.5,1.,vD)*.35;dK=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.62,.66),min(1.,cr*.8+cr2*vn(q*9.)));roughnessFactor=mix(roughnessFactor,.5,cr);}`);
     if(pt)s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-dK;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.92,sil);')}
   if(NIGHT&&(pt||gs)){s.uniforms.uLs=tex0.U.uLs;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wPl;').replace('#include <fog_vertex>','#include <fog_vertex>\nwPl=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wPl;uniform vec4 uLs[8];').replace('#include <opaque_fragment>',`{vec3 nn=${pt?'clearcoatNormal':'normal'};vec3 nw=normalize((vec4(nn,0.)*viewMatrix).xyz),vv=normalize(wPl-cameraPosition),R=reflect(vv,nw);float fr=.05+.95*pow(1.-max(dot(-vv,nw),0.),5.);vec3 k=vec3(0.);for(int i=0;i<8;i++){vec3 d=uLs[i].xyz-wPl;float r=length(d);float q=max(dot(R,d/r),0.);if(q<.6)continue;float q1=pow(q,14.),q2=pow(q1,8.5);k+=(pow(q2,22.)*34.+q2*1.5+q1*.07)/(1.+r*r*.0035);}outgoingLight+=vec3(1.,.66,.36)*k*(fr+.03)${pt?'*(1.-dK*.8)':''};}
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wPl;uniform vec4 uLs[8];').replace('#include <opaque_fragment>',`{vec3 nn=${pt?'clearcoatNormal':'normal'};vec3 nw=normalize((vec4(nn,0.)*viewMatrix).xyz),vv=normalize(wPl-cameraPosition),R=reflect(vv,nw);float fr=.05+.95*pow(1.-max(dot(-vv,nw),0.),5.);vec3 k=vec3(0.);for(int i=0;i<${LAMPS};i++){vec3 d=uLs[i].xyz-wPl;float r=length(d);float q=max(dot(R,d/r),0.);if(q<.6)continue;float q1=pow(q,14.),q2=pow(q1,8.5);k+=(pow(q2,22.)*34.+q2*1.5+q1*.07)/(1.+r*r*.0035);}outgoingLight+=vec3(1.,.66,.36)*k*(fr+.03)${pt?'*(1.-dK*.8)':''};}
       #include <opaque_fragment>`)}
   s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=0.;')};m.customProgramCacheKey=()=>m.name+(extra?'x':'');return m};
 // ---- which triangles belong to which loose part ----
@@ -119,7 +119,7 @@ export function loadCar(parts,kind,tex,cop,spec){tex0=tex;
   if(!geos.W_cal){const g=new T.BoxGeometry(.07,.15,.075);g.translate(-.005,(spec?.tyre?.b??.3)*.52,0);g.rotateX(-.75);geos.W_cal=g} // a plain caliper for cars that come without one
   const wh=spec?.wh||(kind=='bmw'?{x:.822,y:.322,zf:-1.389,zr:1.389,r:.322}:kind=='gtr'?{x:.8555,y:.35,zf:-1.348,zr:1.351,r:.349}:{x:.836,y:.334,zf:-1.310,zr:1.312,r:.328});
   return()=>{ const root=new T.Group(),body=new T.Group();root.add(body); const mats={...M,tail:M.tail.clone()}; mats.tail.onBeforeCompile=M.tail.onBeforeCompile;mats.tail.customProgramCacheKey=M.tail.customProgramCacheKey;
-    const ms=[];for(const n in geos)if(!n.startsWith('W_')){const b=geos[n],g=new T.BufferGeometry();for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);g.setIndex(b.index);g.boundingSphere=b.boundingSphere;const m=new T.Mesh(g,mats[n]);m.base=b;m.name2=n;ms.push(m);m.castShadow=['paint','black','glass','trim'].includes(n);m.receiveShadow=n!='clear';m.layers.enable(1);body.add(m)}
+    const ms=[];for(const n in geos)if(!n.startsWith('W_')){const b=geos[n],g=new T.BufferGeometry();for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);g.setIndex(b.index);g.boundingSphere=b.boundingSphere;const m=new T.Mesh(g,mats[n]);m.base=b;m.name2=n;ms.push(m);m.castShadow=['paint','black','glass','trim'].includes(n);m.receiveShadow=n!='clear';m.layers.enable(1);if(/^(paint|glass|head|tail|black)$/.test(n))m.layers.enable(2);body.add(m)}
     const wheels=[]; for(const[x,z]of[[-1,wh.zf],[1,wh.zf],[-1,wh.zr],[1,wh.zr]]){const h=new T.Group(),sp=new T.Group();h.position.set(x*wh.x,wh.y,z);const fl=new T.Group();if(x>0)fl.rotation.y=Math.PI;h.add(fl);fl.add(sp);
       for(const n of['W_tyre','W_rim','W_hub','W_disc','W_cal']){if(!geos[n])continue;const m=new T.Mesh(geos[n],mats[n]);m.castShadow=n=='W_tyre'||n=='W_rim';m.receiveShadow=true;m.layers.enable(1);(n=='W_cal'?fl:sp).add(m)}root.add(h);wheels.push({h,sp,s:x,r:wh.r})}
     // soft dark patch under the body

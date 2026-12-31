@@ -74,7 +74,7 @@ let mob=null;const ui=new UI({map:cityMap,get mob(){return mob},car:()=>({id:me.
   start:go,resume:()=>{},restart:()=>{reset();newRun()},retry:()=>{G.cash=Math.floor(G.cash/2);G.takes=0;reset();newRun()},
   quit:()=>{toMenu();ui.show('menu',{fresh:1})},garage:()=>openGarage(),layout:()=>{mob.active=true;mob._applyBodyClasses();halt('edit',1);mob.edit()},
   onOpen:()=>halt('ui',G.mode=='play'),onClose:()=>halt('ui',0),apply:k=>{if(k=='volume')sound();if(k=='quality')quality();if(k=='fps')$('fps').hidden=!SET.fps}});
-mob=new MobileControls({onWake:wake,onCamera:()=>{G.view=(G.view+1)%3;G.cut=true},onPause:()=>pause(),onMap:()=>pause('map'),onPauseChange:p=>halt('turn',p),onEdit:()=>{for(let i=0;i<4;i++)hd.up({speed:128,rpm:.7,gear:4,nitro:.8,hunt:true,dist:24,bust:0,esc:.4,heat:3,cash:12500,takes:2,dmg:.2,x:me.x,z:me.z,yaw:me.yaw,i:me.t.i,cops:copsNow(),block:blockInfo(),gx:0,gy:0,shake:0,t:0,pop:[]},9)},onEditDone:()=>{hd.cash=-1;halt('edit',0)},
+mob=new MobileControls({onWake:wake,onCamera:()=>{G.view=(G.view+1)%3;G.cut=true},onPause:()=>pause(),onMap:()=>pause('map'),onPauseChange:p=>halt('turn',p),onEdit:()=>{for(let i=0;i<8;i++)hd.up({speed:128,rpm:.7,gear:4,nitro:.8,hunt:true,dist:24,bust:0,esc:.4,heat:3,cash:12500,takes:2,dmg:.2,x:me.x,z:me.z,yaw:me.yaw,i:me.t.i,cops:copsNow(),block:blockInfo(),gx:0,gy:0,shake:0,t:0,pop:[]},9)},onEditDone:()=>{hd.cash=-1;halt('edit',0)},
   onModeActivate:()=>{if(G.mode=='play'){mob.started=true;mob._applyBodyClasses()}if(ui.on)ui.paint()}});
 $('fps').hidden=!SET.fps;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||gar.on||ui.on||mob.editing)return;if(/^(Arrow|Space)/.test(e.code))e.preventDefault();if(G.mode=='demo'){if(TEST)wake();return}
@@ -179,8 +179,16 @@ function mirror(){ const n=U.uPN.value,p=U.uPP.value;const f=cam.getWorldDirecti
   U.uRM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
   rd.setRenderTarget(RT);rd.clear();rd.render(scene,rc)}
 // ---- one picture ----
-const inCar=c=>{const x=cam.position.x-c.x,z=cam.position.z-c.z,s=Math.sin(c.yaw),k=Math.cos(c.yaw),al=-x*s-z*k,lt=x*k-z*s;return Math.abs(al)<2.7&&Math.abs(lt)<1.35};const lam=[];let level=mob.isCoarse?4:2;const LV=[[1600,4],[1330,4],[1080,4],[920,4],[800,4],[680,2],[560,2],[480,0]];
-function size(){const [h,ms]=G.res||LV[level],a=innerWidth/innerHeight,H=Math.round(Math.min(h,innerHeight*devicePixelRatio)),Wd=Math.round(H*a);post.size(Wd,H,ms);U.uH.value=H;cam.aspect=a;const rw=Math.max(64,Wd>>1),rh=Math.max(64,H>>1);if(RT.width!=rw||RT.height!=rh)RT.setSize(rw,rh)}
+const inCar=c=>{const x=cam.position.x-c.x,z=cam.position.z-c.z,s=Math.sin(c.yaw),k=Math.cos(c.yaw),al=-x*s-z*k,lt=x*k-z*s;return Math.abs(al)<2.7&&Math.abs(lt)<1.35};const lam=[];let level=mob.isCoarse?4:2;const LITE=[[720,0],[620,0],[540,0],[460,0],[400,0],[340,0]],FULL=[[1600,4],[1330,4],[1080,4],[920,4],[800,4],[680,2],[560,2],[480,0]];
+// Light mode, for phones and slow computers: the road mirror is smaller, holds less and is drawn every second frame,
+// houses end sooner, there is less rain, and the last pass takes fewer steps.
+let LV=FULL,lite=false,odd=0;
+function setLite(on){lite=on;LV=on?LITE:FULL;rc.layers.set(on?2:1);post.lite(on);w.town?.F.range(on);w.town?.wet(on);RT.setSize(4,4);odd=0}
+{const own=new Set();all.forEach(c=>c.v.root.traverse(o=>own.add(o)));
+  scene.traverse(o=>{if(o.isLight){o.layers.enable(1);o.layers.enable(2)} // the same lights in both pictures, or every material is worked out again twice per frame
+    else if(o.layers.mask&2&&!own.has(o)&&!(o.isMesh&&o.frustumCulled&&o.material?.isMeshStandardMaterial))o.layers.enable(2)})}
+scene.matrixWorldAutoUpdate=false; // draw() does it once for both pictures
+function size(){const [h,ms]=G.res||LV[level],a=innerWidth/innerHeight,H=Math.round(Math.min(h,innerHeight*devicePixelRatio)),Wd=Math.round(H*a);post.size(Wd,H,ms);U.uH.value=H;cam.aspect=a;const q=lite?2.6:2,rw=Math.max(64,Math.round(Wd/q)),rh=Math.max(64,Math.round(H/q));if(RT.width!=rw||RT.height!=rh)RT.setSize(rw,rh)}
 function draw(rt,dt){ size();camera(dt,rt);U.uT.value=rt;
   all.forEach(c=>{c.pose(rt);c.v.root.visible=c===me||!G.garage&&c.on!==0&&Math.hypot(c.x-me.x,c.z-me.z)<330&&(G.shot||G.mode=='demo'||!inCar(c))}); props.flush(rt);sparks.flush();bits.flush();for(const o of loose){o.g.position.copy(o.b.p);o.g.quaternion.copy(o.b.q)}
   // lamps
@@ -199,22 +207,23 @@ function draw(rt,dt){ size();camera(dt,rt);U.uT.value=rt;
   // sun shadow follows the car, moved in whole pixels so edges don't crawl
   const tg=G.shot||G.mode=='demo'?v1.copy(me.v.root.position):v1.set(me.x-Math.sin(me.yaw)*26,0,me.z-Math.cos(me.yaw)*26);tg.y=baseY(tg.x,tg.z);const s=w.sun,px=124/2048;s.position.copy(SUN).multiplyScalar(200);s.target.position.set(0,0,0);M4.lookAt(s.position,s.target.position,cam.up.set(0,1,0));const X=v2.setFromMatrixColumn(M4,0),Y=v3.setFromMatrixColumn(M4,1);const a=tg.dot(X),b=tg.dot(Y);tg.addScaledVector(X,Math.round(a/px)*px-a).addScaledVector(Y,Math.round(b/px)*px-b);s.position.add(tg);s.target.position.copy(tg);s.updateMatrixWorld();s.target.updateMatrixWorld();
   for(const c of w.cards)c.visible=c.userData.c.center.distanceTo(cam.position)<c.userData.c.radius+118;
-  rd.info.reset();mirror();rd.shadowMap.needsUpdate=true;rd.setRenderTarget(post.main);rd.clear();post.begin(cam);rd.render(scene,cam);post.finish(cam,SUN,{t:rt,cut:G.cut,mb:(NIGHT?.11:.62)*(G.mbk??1),boost:cl((Math.abs(me.vF)-45)/40,0,1)+(me.nitro?.5:0),slow:Math.max(G.slow,G.cs*.35||0)});G.cut=false}
+  rd.info.reset();scene.updateMatrixWorld();if(!lite||G.cut||!(odd++&1))mirror();rd.shadowMap.needsUpdate=true;rd.setRenderTarget(post.main);rd.clear();post.begin(cam);rd.render(scene,cam);post.finish(cam,SUN,{t:rt,cut:G.cut,mb:(NIGHT?.11:.62)*(G.mbk??1),boost:cl((Math.abs(me.vF)-45)/40,0,1)+(me.nitro?.5:0),slow:Math.max(G.slow,G.cs*.35||0)});G.cut=false}
 // ---- screen ----
 const hd=new Hud(cityMap,SET);
 // picture quality: automatic follows the frame rate, the others stay put
-function quality(){level={high:0,medium:3,low:6}[SET.quality]??(mob.isCoarse?4:2);G.try=0;G.capped=0}quality();
+function quality(){const q=SET.quality,ph=mob.isCoarse,on=ph?q!='high':q=='low';if(on!=lite)setLite(on);level=ph?{high:4,medium:1,low:4}[q]??2:{high:0,medium:3,low:1}[q]??2;G.try=0;G.capped=0;raised=0}
 // caught: show how the run went
 function finish(){G.ended=0;const r=runNow(),n=record(r);ui.show('result',{fresh:1,data:{r,n,keep:Math.floor(G.cash/2)}})}
 function hud(dt=.016){if(G.mode!='play')return;const d=Math.round(Math.hypot(chase.x-me.x,chase.z-me.z));hd.up({speed:Math.abs(me.vF)*3.6,rpm:me.rpm,gear:me.vF<-.5?'R':me.gear,nitro:G.nitro,boost:me.nitro&&me.thr>.3,hunt:G.hunt,dist:d,ahead:gap(me,chase)>8,bust:G.bust,esc:G.esc,heat:G.heat,cash:G.cash,takes:G.takes||0,dmg:me.dmg,x:me.x,z:me.z,yaw:me.yaw,i:me.t.i,cops:copsNow(),block:blockInfo(),gx:(me.yr||0)*me.vF/22,gy:me.pitch*22,shake:G.shake,t:rt,pop:G.pop},dt)}
 // ---- loop ----
-let tk=false,last=0,acc=0,fr=0,ft=0,rt=0,raised=0,slow=0;
+let tk=false,last=0,acc=0,fr=0,ft=0,rt=0,raised=0,slow=0,fast=0,work=0;quality();
 function sim(dt){mobInp=mob.step(dt,{nitro:G.nitro,slowE:G.slowE,speed:Math.abs(me.vF)*3.6,gear:me.gear,drift:me.drift});const sl=(K.KeyF||mobInp.slow)&&G.mode=='play'&&G.slowE>.02;G.slowE=cl(G.slowE+(sl?-dt/4:dt/12),0,1);G.slow+=((sl?1:0)-G.slow)*Math.min(1,dt*7);G.cine=Math.max(0,(G.cine||0)-dt);G.cs=(G.cs||0)+((G.cine>0?1:0)-(G.cs||0))*Math.min(1,dt*(G.cine>0?22:4));const g=dt*(1-.68*G.slow)*(1-.74*G.cs);acc+=g;let n=0;while(acc>1/120&&n++<12){step(1/120);acc-=1/120}if(n>=12)acc=0;rt+=g;return g}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1000);last=t;if(document.hidden)return;if(G.paused){if(G.garage)rt+=dt;draw(rt,G.garage?dt:0);return}const g=sim(dt);draw(rt,g);if(G.ended)finish();if(snd&&(tk=!tk))snd.up(me,G.hunt&&!chase.rb?[chase,near2()]:[near2()],rt,Math.max(G.slow,(G.cs||0)*.8));hud(dt);
-  fr++;ft+=dt;if(ft>1){const f=fr/ft;$('fps').textContent=Math.round(f)+' fps';G.fps=f;if(document.hasFocus()&&SET.quality=='auto'){if(G.try){const q=G.try;G.try=0;if(f<q.f*1.07&&f>24){level=q.l;G.capped=1}} // fewer pixels did not help: the computer itself limits the rate (battery saver)
-    else if(f<48&&!(G.capped&&f>27)){if(++slow>1&&level<LV.length-1){G.try={f,l:level};level++;slow=0}}else{slow=0;if(f>72&&level>0&&raised<3){level--;raised++}}}fr=ft=0}}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1000);last=t;if(document.hidden)return;if(G.paused){if(G.garage)rt+=dt;draw(rt,G.garage?dt:0);return}const t0=performance.now(),g=sim(dt);draw(rt,g);work+=performance.now()-t0;if(G.ended)finish();if(snd&&(tk=!tk))snd.up(me,G.hunt&&!chase.rb?[chase,near2()]:[near2()],rt,Math.max(G.slow,(G.cs||0)*.8));hud(dt);
+  fr++;ft+=dt;if(ft>1){const f=fr/ft;$('fps').textContent=`${Math.round(f)} fps, ${post.h}p${lite?' light':''}, ${(work/fr).toFixed(0)} ms`;work=0;G.fps=f;if(document.hasFocus()&&SET.quality=='auto'){if(G.try){const q=G.try;G.try=0;if(f<q.f*1.07&&f>24){level=q.l;G.capped=1}} // fewer pixels did not help: the computer itself limits the rate (battery saver)
+    else if(f<48&&!(G.capped&&f>27)){if(++slow>1||f<30){if(level<LV.length-1){G.try={f,l:level};level=Math.min(LV.length-1,level+(f<22?2:1));slow=0}else if(!lite&&f<40){setLite(true);level=2;slow=0}}}
+    else{slow=0;if(f>(lite?57:72)&&level>0&&raised<3){if(++fast>2){level--;raised++;fast=0}}else fast=0}}fr=ft=0}}
 const near2=()=>block.reduce((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)<Math.hypot(b.x-me.x,b.z-me.z)?a:b);
-window.G=G;Object.assign(G,{sparks,bits,props,loose,launch,harm,part,hitCars,T,me,cop:chase,U,fx,scene,cam,pack,join,block,cam,rd,post,scene,w,fx,sim,draw,hud,K,setBlock,reset,U,at,tr,N,baseY,LV,setLevel:l=>level=l,wake,all,mob,ui,gar,SET});
+window.G=G;Object.assign(G,{sparks,bits,props,loose,launch,harm,part,hitCars,T,me,cop:chase,U,fx,scene,cam,pack,join,block,cam,rd,post,scene,w,fx,sim,draw,hud,K,setBlock,reset,U,at,tr,N,baseY,setLevel:l=>level=l,setLite,tier:()=>({lite,level,lv:LV,h:post.h}),wake,all,mob,ui,gar,SET});
 if(TEST){G.ready=true;$('ld').remove()}else{ // show everything once behind the loading picture, so nothing has to be prepared in the middle of a crash
   const p=[me.x,baseY(me.x,me.z)+1,me.z];sparks.burst(...p,0,1,0,30);for(const k of[0,1,2])bits.burst(k,...p,0,1,0,6,.04);fx.add(...p,0,1,0,{l:1,s:.3,w:1,a:.2,c:[.1,.1,.1],dr:1,g:0});fx.step(.01);sparks.step(.01);bits.step(.01);
   for(const c of[me,chase]){const d=c.v.shell.drop('wing');if(d){scene.add(d.g);d.g.position.set(...p);draw(0,.016);scene.remove(d.g)}c.v.shell.repair()}

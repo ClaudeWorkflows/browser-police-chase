@@ -12,7 +12,7 @@ export class Hud{
     // the whole screen leans a little with the car
     this.lx+=(cl(-s.gx*8*lean,-13,13)-this.lx)*Math.min(1,dt*6);this.ly+=(cl(s.gy*7*lean,-8,9)-this.ly)*Math.min(1,dt*7);const k=s.shake*12*lean,jx=(Math.random()-.5)*k,jy=(Math.random()-.5)*k;$('hud').style.transform=`translate3d(${(this.lx+jx).toFixed(1)}px,${(this.ly+jy).toFixed(1)}px,0)`;
     if(this.iw!=innerWidth||this.ih!=innerHeight||this.tm!==touch){this.iw=innerWidth;this.ih=innerHeight;this.tm=touch;$('hud').style.setProperty('--k',touch?cl(Math.min(innerWidth/1330,innerHeight/640),.42,1):cl(Math.min(innerWidth/1700,innerHeight/930),.62,1.3))}
-    this.n++;this.dial(s);if(this.n%2)this.map.mini(this.m,236,s,this.opt.north,this.opt.far);else if(this.n%4==2)this.pol(s);
+    this.n++;const odd=this.n%2;if(!touch||!odd)this.dial(s);if(touch?this.n%4==1:odd)this.map.mini(this.m,236,s,this.opt.north,this.opt.far);else if(this.n%4==(touch?3:2))this.pol(s);
     const c=this.cash,t=s.cash;if(c!=t){this.cash=Math.abs(t-c)<3?t:c+(t-c)*Math.min(1,dt*7);set($('cash'),Math.round(this.cash).toLocaleString('en-US'))}
     set($('takes'),s.takes?`${s.takes} wrecked`:'');
     const v=$('edge');v.style.opacity=s.hunt&&s.dist<60?(1-s.dist/60)*.26+(s.bust>0?.4:0):0;v.className=s.t*2.6%1<.5?'r':'b';
