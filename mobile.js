@@ -81,17 +81,27 @@ class AdaptiveFilter {
 const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 // Every button: size (on a 390 px high screen), name, icon.
 const CTL = {
-  gas: { d: 108, n: 'Gas', i: '<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10 8h4M10 12h4M10 16h4"/>' },
-  brake: { d: 82, n: 'Brake', i: '<rect x="3.500" y="6" width="17" height="12" rx="3"/><path d="M8 10v4M12 10v4M16 10v4"/>' },
-  nitro: { d: 78, n: 'Nitro', i: '<path d="M12.500 3c.6 3.900 4.500 5.600 4.500 10.400a5 5 0 0 1-10 0c0-2.200 1.200-3.700 1.900-5.200.9.700 1.500 1.500 1.700 2.400C12 9 12.800 6 12.500 3z"/>' },
-  drift: { d: 74, n: 'Drift', i: '<path d="M4 20C4 12.500 8 9 15.500 9M11.500 4.500 16 9l-4.500 4.500M10 20c0-3 1.700-5 5-5"/>' },
-  slow: { d: 60, n: 'Slow', i: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>' },
-  rear: { d: 54, n: 'Rear', i: '<path d="M9 14 4 9l5-5M4 9h9.500a5.500 5.500 0 0 1 0 11H11"/>' },
-  cam: { d: 46, n: 'Camera', i: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>' },
-  left: { d: 104, n: 'Left', i: '<path d="M15 5l-7 7 7 7"/>' },
-  right: { d: 104, n: 'Right', i: '<path d="M9 5l7 7-7 7"/>' },
-  steer: { d: 168, n: 'Steering', i: '' },
+  gas: { d: 84, n: 'Gas', i: '<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10 8h4M10 12h4M10 16h4"/>' },
+  brake: { d: 64, n: 'Brake', i: '<rect x="3.500" y="6" width="17" height="12" rx="3"/><path d="M8 10v4M12 10v4M16 10v4"/>' },
+  nitro: { d: 62, n: 'Nitro', i: '<path d="M12.500 3c.6 3.900 4.500 5.600 4.500 10.400a5 5 0 0 1-10 0c0-2.200 1.200-3.700 1.900-5.200.9.700 1.500 1.500 1.700 2.400C12 9 12.800 6 12.500 3z"/>' },
+  drift: { d: 58, n: 'Drift', i: '<path d="M4 20C4 12.500 8 9 15.500 9M11.500 4.500 16 9l-4.500 4.500M10 20c0-3 1.700-5 5-5"/>' },
+  slow: { d: 48, n: 'Slow', i: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>' },
+  rear: { d: 44, n: 'Rear', i: '<path d="M9 14 4 9l5-5M4 9h9.500a5.500 5.500 0 0 1 0 11H11"/>' },
+  cam: { d: 40, n: 'Camera', i: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>' },
+  left: { d: 80, n: 'Left', i: '<path d="M15 5l-7 7 7 7"/>' },
+  right: { d: 80, n: 'Right', i: '<path d="M9 5l7 7-7 7"/>' },
+  steer: { d: 124, n: 'Steering', i: '' },
+  pause: { d: 42, n: 'Pause', i: '', el: 'm-pause' },
 };
+// The rest of the screen can be moved too: [element, its own width and height, shrunk by this much on a phone]
+const HUD = {
+  dial: { n: 'Speedometer', el: 'dial', w: 250, h: 232, k: .42 },
+  map: { n: 'Small map', el: 'mapwrap', w: 236, h: 236, k: .50 },
+  pol: { n: 'Police bar', el: 'pol', w: 340, h: 92, k: .56 },
+  money: { n: 'Money', el: 'money', w: 150, h: 62, k: .58 },
+};
+const HUD_AT = { dial: ['l', 190, 't', 56], map: ['l', 68, 't', 67], pol: ['c', 0, 't', 34], money: ['r', 150, 't', 28], pause: ['r', 28, 't', 28] };
+const nameOf = id => (CTL[id] || HUD[id]).n;
 // Which buttons each way of steering uses.
 const USES = {
   stick: ['steer', 'gas', 'brake', 'nitro', 'drift', 'slow', 'rear', 'cam'],
@@ -100,20 +110,20 @@ const USES = {
   gyro: ['gas', 'brake', 'nitro', 'drift', 'slow', 'rear', 'cam'],
 };
 export const STEER = { stick: 'Thumb stick', wheel: 'Steering wheel', arrows: 'Arrows', gyro: 'Tilt phone' };
-// Middle of a button: [side, distance from it, 't' or 'b', distance from it]
-const RIGHT = { gas: ['r', 76, 'b', 76], nitro: ['r', 66, 'b', 188], drift: ['r', 172, 'b', 144], brake: ['r', 190, 'b', 50], slow: ['r', 150, 'b', 232], rear: ['r', 262, 'b', 112], cam: ['r', 84, 't', 30] };
-const LEFT = { steer: ['l', 128, 'b', 104], left: ['l', 70, 'b', 82], right: ['l', 190, 'b', 82] };
-const TILT = { brake: ['l', 74, 'b', 74], drift: ['l', 172, 'b', 56], slow: ['l', 62, 'b', 172], rear: ['r', 182, 'b', 56] };
+// Middle of a thing: [side ('c' is the middle of the screen), distance from it, 't' or 'b', distance from it, size]
+const RIGHT = { gas: ['r', 62, 'b', 60], nitro: ['r', 56, 'b', 146], drift: ['r', 136, 'b', 116], brake: ['r', 148, 'b', 44], slow: ['r', 118, 'b', 182], rear: ['r', 206, 'b', 86], cam: ['r', 78, 't', 28] };
+const LEFT = { steer: ['l', 104, 'b', 88], left: ['l', 56, 'b', 64], right: ['l', 150, 'b', 64] };
+const TILT = { brake: ['l', 58, 'b', 58], drift: ['l', 134, 'b', 46], slow: ['l', 50, 'b', 134], rear: ['r', 140, 'b', 46] };
 const flip = m => Object.fromEntries(Object.entries(m).map(([k, a]) => [k, k === 'cam' ? a : [a[0] === 'l' ? 'r' : 'l', a[1], a[2], a[3]]]));
 export const PRESETS = {
   right: { n: 'Right hand', f: mode => ({ ...RIGHT, ...LEFT, ...(mode === 'gyro' ? TILT : {}) }) },
-  left: { n: 'Left hand', f: mode => { const m = flip({ ...RIGHT, ...LEFT, ...(mode === 'gyro' ? TILT : {}) }); if (mode !== 'gyro') m.slow = ['l', 235, 'b', 216]; if (mode === 'arrows') { m.left = ['r', 190, 'b', 82]; m.right = ['r', 70, 'b', 82]; } return m; } },
-  four: { n: 'Four fingers', f: mode => ({ ...RIGHT, ...LEFT, ...(mode === 'gyro' ? TILT : {}), nitro: ['r', 62, 't', 116], drift: ['l', 206, 't', 62], slow: ['l', 288, 't', 48], brake: ['r', 190, 'b', 62], rear: ['r', 160, 'b', 154] }) },
+  left: { n: 'Left hand', f: mode => { const m = flip({ ...RIGHT, ...LEFT, ...(mode === 'gyro' ? TILT : {}) }); if (mode === 'arrows') { m.left = ['r', 150, 'b', 64]; m.right = ['r', 56, 'b', 64]; } return m; } },
+  four: { n: 'Four fingers', f: mode => ({ ...RIGHT, ...LEFT, ...(mode === 'gyro' ? TILT : {}), nitro: ['r', 52, 't', 96], drift: ['l', 56, 'b', 186], slow: ['l', 126, 'b', 192], brake: ['r', 142, 'b', 56], rear: ['r', 128, 'b', 126] }) },
 };
 
 export class MobileControls {
   constructor(opts = {}) {
-    for (const k of ['onWake', 'onCamera', 'onPause', 'onMap', 'onPauseChange', 'onModeActivate', 'onLayout', 'onEditDone']) this[k] = opts[k] || (() => {});
+    for (const k of ['onWake', 'onCamera', 'onPause', 'onMap', 'onPauseChange', 'onModeActivate', 'onLayout', 'onEdit', 'onEditDone']) this[k] = opts[k] || (() => {});
     const qs = location.search + location.hash;
     this.forceMobile = /mobile/i.test(qs);
     this.isCoarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
@@ -162,7 +172,7 @@ export class MobileControls {
 
   // ---- settings ----
   _loadPrefs() {
-    const def = { mode: 'stick', sens: 32, deadzone: 2.5, touchSens: 100, autoGas: false, haptics: true, opacity: 75, floating: true, layouts: {} };
+    const def = { mode: 'stick', sens: 32, deadzone: 2.5, touchSens: 100, autoGas: false, haptics: true, opacity: 70, floating: true, layouts: {}, hud: {} };
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) return { ...def, ...JSON.parse(raw) };
@@ -185,6 +195,7 @@ export class MobileControls {
     const box = this.el.box = document.getElementById('m-buttons');
     this.btn = {};
     for (const [id, c] of Object.entries(CTL)) {
+      if (c.el) { this.btn[id] = document.getElementById(c.el); continue; }
       const b = document.createElement('div');
       b.className = 'tc tc-' + id;
       b.innerHTML = id === 'steer'
@@ -193,12 +204,16 @@ export class MobileControls {
       box.append(b);
       this.btn[id] = b;
     }
+    // frames that show in the editor around the speedometer, map and so on
+    this.frame = {};
+    for (const id in HUD) { const f = this.frame[id] = document.createElement('div'); f.className = 'm-frame'; f.innerHTML = `<b>${HUD[id].n}</b>`; box.append(f); }
     this.el.steer = this.btn.steer;
     this.knob = this.btn.steer.querySelector('.st-stick i');
     this.wheel = this.btn.steer.querySelector('.st-wheel svg');
   }
-  uses() { return USES[this.prefs.mode].filter(id => !(id === 'gas' && this.prefs.autoGas)); }
-  layout() { return this.draft || this.prefs.layouts[this.prefs.mode] || PRESETS.right.f(this.prefs.mode); }
+  uses() { return [...USES[this.prefs.mode].filter(id => !(id === 'gas' && this.prefs.autoGas)), 'pause']; }
+  // buttons are kept per way of steering; the speedometer, map and so on stay put in all of them
+  layout() { return this.draft || { ...PRESETS.right.f(this.prefs.mode), ...HUD_AT, ...this.prefs.layouts[this.prefs.mode], ...this.prefs.hud }; }
   // put every button where the layout says; this.pos holds the middles and radii in px
   _place() {
     const w = innerWidth, h = innerHeight, cs = getComputedStyle(this.el.root), px = n => parseFloat(cs.getPropertyValue(n)) || 0;
@@ -206,13 +221,25 @@ export class MobileControls {
     const u = this.unit = cl(Math.min(h / 390, w / 760), 0.62, 1.7), lay = this.layout(), use = this.uses();
     this.safe = safe;
     this.pos = {};
+    const spot = (a, mx, my) => [
+      cl(a[0] === 'l' ? safe.l + a[1] * u : a[0] === 'c' ? w / 2 + a[1] * u : w - safe.r - a[1] * u, safe.l + mx, w - safe.r - mx),
+      cl(a[2] === 't' ? safe.t + a[3] * u : h - safe.b - a[3] * u, safe.t + my, h - safe.b - my)];
+    for (const id in HUD) {
+      const c = HUD[id], e = document.getElementById(c.el), f = this.frame[id];
+      if (!this.active && !this.editing) { e.style.cssText = e.style.cssText.replace(/(left|top|right|bottom|transform|transform-origin):[^;]+;/g, ''); continue; }
+      const k = c.k * u * (lay[id][4] || 1), rw = c.w * k / 2, rh = c.h * k / 2, [x, y] = spot(lay[id], Math.min(rw, w / 2), Math.min(rh, h / 2));
+      this.pos[id] = { x, y, r: Math.max(rw, rh), rw, rh };
+      Object.assign(e.style, { left: x - c.w / 2 + 'px', top: y - c.h / 2 + 'px', right: 'auto', bottom: 'auto', transformOrigin: '50% 50%', transform: `scale(${k})` });
+      Object.assign(f.style, { width: rw * 2 + 'px', height: rh * 2 + 'px' });
+      this._move(f, x, y);
+    }
+    this.el.root.style.setProperty('--u', u);
     for (const id in CTL) {
       const b = this.btn[id], a = lay[id], on = use.includes(id) && !!a;
       b.hidden = !on;
       if (!on) continue;
       const r = CTL[id].d * u * (a[4] || 1) / 2, m = Math.min(r, 34 * u);
-      const x = cl(a[0] === 'l' ? safe.l + a[1] * u : w - safe.r - a[1] * u, safe.l + m, w - safe.r - m);
-      const y = cl(a[2] === 't' ? safe.t + a[3] * u : h - safe.b - a[3] * u, safe.t + m, h - safe.b - m);
+      const [x, y] = spot(a, m, m);
       this.pos[id] = { x, y, r };
       b.style.width = b.style.height = `${r * 2}px`;
       b.style.setProperty('--d', `${r * 2}px`);
@@ -227,8 +254,10 @@ export class MobileControls {
   _hit(x, y, extra = 1.22) {
     let best = null, bd = 1e9;
     for (const id in this.pos) {
-      if (id === 'steer' && !this.editing) continue;
-      const p = this.pos[id], d = Math.hypot(x - p.x, y - p.y), reach = this.editing ? p.r : Math.max(p.r * extra, 30);
+      if (!this.editing && (id === 'steer' || id === 'pause' || HUD[id])) continue;
+      const p = this.pos[id];
+      if (HUD[id]) { const q = Math.max(Math.abs(x - p.x) / Math.max(p.rw, 22), Math.abs(y - p.y) / Math.max(p.rh, 22)); if (q <= 1 && q < bd) { bd = q; best = id; } continue; }
+      const d = Math.hypot(x - p.x, y - p.y), reach = this.editing ? Math.max(p.r, 22) : Math.max(p.r * extra, 30);
       if (d <= reach && d / reach < bd) { bd = d / reach; best = id; }
     }
     return best;
@@ -247,7 +276,7 @@ export class MobileControls {
       if (this.editing) this._editDown(e); else this._down(e.pointerId, e.clientX, e.clientY);
     });
     deck.addEventListener('pointermove', e => { if (this.editing) this._editMove(e); else this._drag(e.pointerId, e.clientX, e.clientY); });
-    const end = e => { if (this.editing) this.grab = null; else this._up(e.pointerId, e.clientX, e.clientY); };
+    const end = e => { if (this.editing) this._editUp(e); else this._up(e.pointerId, e.clientX, e.clientY); };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) deck.addEventListener(t, end);
 
     this.el.pause.addEventListener('click', () => { this.vibrate(8); this.onPause(); });
@@ -375,9 +404,15 @@ export class MobileControls {
       const b = ev.target.closest('[data-e]');
       if (!b) return;
       const [k, v] = b.dataset.e.split(':');
-      if (k === 'preset') { this.draft = structuredClone(PRESETS[v].f(this.prefs.mode)); this._select(null); this._place(); }
-      if (k === 'side') e.classList.toggle('low');
-      if (k === 'save') { this.prefs.layouts[this.prefs.mode] = this.draft; this._endEdit(true); }
+      if (k === 'preset') { this.draft = structuredClone({ ...PRESETS[v].f(this.prefs.mode), ...HUD_AT }); this._select(null); this._place(); }
+      if (k === 'side') this._panel((this.side + 1) % 3);
+      if (k === 'save') {
+        const mine = {}, hud = {};
+        for (const id in this.draft) (id in HUD_AT ? hud : mine)[id] = this.draft[id];
+        this.prefs.layouts[this.prefs.mode] = mine;
+        this.prefs.hud = hud;
+        this._endEdit(true);
+      }
       if (k === 'cancel') this._endEdit(false);
     });
     this.sizeIn = document.getElementById('m-edit-size');
@@ -393,13 +428,17 @@ export class MobileControls {
     this.opIn.value = this._op;
     document.getElementById('m-edit-opv').textContent = this._op + '%';
     this.el.root.classList.add('m-editing');
+    this._panel(0);
     this._select(null);
     this.updateLayout();
+    this.onEdit();
   }
   _endEdit(keep) {
     if (!keep) this.prefs.opacity = this._op;
     this._savePrefs();
-    this.draft = null;
+    this.draft = this.grab = this.pinch = null;
+    this.fingers.clear();
+    this.el.root.classList.remove('m-dragging');
     this.editing = false;
     this._select(null);
     this.el.root.classList.remove('m-editing');
@@ -408,18 +447,43 @@ export class MobileControls {
   }
   _select(id) {
     this.sel = id;
-    for (const k in this.btn) this.btn[k].classList.toggle('is-sel', k === id);
+    for (const [k, b] of Object.entries({ ...this.btn, ...this.frame })) b.classList.toggle('is-sel', k === id);
     this.sizeIn.disabled = !id;
     this.sizeIn.value = id ? Math.round((this.draft[id][4] || 1) * 100) : 100;
-    document.getElementById('m-edit-name').textContent = id ? CTL[id].n + ' size' : 'Tap a button, then drag it';
+    document.getElementById('m-edit-name').textContent = id ? nameOf(id) : 'Tap anything, then drag it';
   }
+  _gap() { const [a, b] = [...this.fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   _editDown(e) {
+    this.fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    this.el.root.classList.add('m-dragging');
+    // a second finger changes the size of what the first one holds
+    if (this.fingers.size === 2 && this.sel) { this.grab = null; this.pinch = { d: Math.max(20, this._gap()), s: this.draft[this.sel][4] || 1 }; return; }
+    if (this.fingers.size > 1) return;
     const id = this._hit(e.clientX, e.clientY);
     this._select(id);
     this.grab = id ? { p: e.pointerId, id, dx: this.pos[id].x - e.clientX, dy: this.pos[id].y - e.clientY } : null;
     if (id) this.vibrate(8);
   }
+  _editUp(e) {
+    this.fingers.delete(e.pointerId);
+    this.grab = this.pinch = null;
+    if (this.fingers.size) return;
+    this.el.root.classList.remove('m-dragging');
+    // never leave the panel on top of what was just put down
+    const p = this.sel && this.pos[this.sel], covers = () => { const r = this.el.edit.getBoundingClientRect(); return p.x > r.left - 12 && p.x < r.right + 12 && p.y > r.top - 12 && p.y < r.bottom + 12; };
+    for (let i = 0; p && i < 2 && covers(); i++) this._panel((this.side + 1) % 3);
+  }
+  // the panel sits in the middle, at the bottom or at the top
+  _panel(i) { this.side = i; this.el.edit.classList.toggle('low', i === 1); this.el.edit.classList.toggle('high', i === 2); }
   _editMove(e) {
+    if (this.fingers.has(e.pointerId)) this.fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (this.pinch && this.fingers.size === 2) {
+      const v = cl(this.pinch.s * this._gap() / this.pinch.d, .5, 2);
+      this.draft[this.sel][4] = Math.round(v * 100) / 100;
+      this.sizeIn.value = v * 100;
+      this._place();
+      return;
+    }
     const g = this.grab;
     if (!g || g.p !== e.pointerId) return;
     const w = innerWidth, h = innerHeight, u = this.unit, s = this.safe, x = cl(e.clientX + g.dx, 0, w), y = cl(e.clientY + g.dy, 0, h);

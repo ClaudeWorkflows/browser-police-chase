@@ -9,7 +9,7 @@ button{color:inherit;-webkit-tap-highlight-color:transparent}
 /* ---- driving screen ---- */
 #hud{transition:opacity .3s}
 #hud::before,#hud::after{opacity:.5}
-html[data-ui] #hud,html.in-garage #hud,html.m-editing #hud{opacity:0!important}
+html[data-ui]:not(.m-editing) #hud,html.in-garage #hud{opacity:0!important}
 #dial{right:calc(20px + var(--in-r));bottom:calc(8px + var(--in-b));transform:scale(var(--k));transform-origin:100% 100%}
 #mapwrap{left:calc(18px + var(--in-l));bottom:calc(16px + var(--in-b));width:236px;transform:scale(var(--k));transform-origin:0 100%}
 #map{display:block}
@@ -30,14 +30,12 @@ html[data-ui] #hud,html.in-garage #hud,html.m-editing #hud{opacity:0!important}
 #pol[data-s=bust] #pol-text{color:#ff8a78}#pol[data-s=esc] #pol-text{color:#a5e4ff}
 #money{right:calc(26px + var(--in-r));top:calc(20px + var(--in-t));transform:scale(var(--k));transform-origin:100% 0}
 #money b{font:800 40px/1 var(--f);color:#fff}#money b::before{font-size:26px;vertical-align:8px}#takes{font-size:18px;text-transform:none}
-#calls{top:calc(140px*var(--k) + 18px)}
+#calls{top:calc(140px*var(--k) + 18px)}html.touch-ui #calls{top:calc(72px*var(--u,1) + var(--in-t))}
 .call{text-transform:none}
 .call b{font-size:calc(46px*var(--k) + 4px)}.call i{font-size:calc(38px*var(--k) + 4px)}.call.gold b{font-size:calc(54px*var(--k) + 4px)}.call.red b{font-size:calc(100px*var(--k) + 8px)}
-html.touch-ui #mapwrap{top:calc(8px + var(--in-t));bottom:auto;left:calc(8px + var(--in-l));transform-origin:0 0}
-html.touch-ui #dial{right:auto;left:50%;bottom:calc(4px + var(--in-b));transform:translateX(-50%) scale(calc(var(--k)*1.04));transform-origin:50% 100%}
-html.touch-ui #money{right:calc(116px + var(--in-r));top:calc(12px + var(--in-t))}
-html.touch-ui #pol{top:calc(8px + var(--in-t))}html.touch-ui #chase span{font-size:21px}html.touch-ui #pol-text{font-size:24px}html.touch-ui #map-text{font-size:21px;bottom:-10px}html.touch-ui #takes{font-size:24px}
-html.touch-ui #fps{left:auto;right:calc(12px + var(--in-r));top:calc(58px + var(--in-t));bottom:auto;transform:none}
+html.touch-ui #money{width:150px}html.touch-ui #dial{opacity:.92}
+html.touch-ui #chase span{font-size:21px}html.touch-ui #pol-text{font-size:24px}html.touch-ui #map-text{font-size:21px;bottom:-10px}html.touch-ui #takes{font-size:24px}
+html.touch-ui #fps{bottom:4px}
 
 /* ---- menus ---- */
 #ui{position:fixed;inset:0;z-index:50;display:none;color:#fff;font-family:var(--f)}
@@ -123,24 +121,29 @@ html[data-ui]:not(.m-editing) #mctrl,html.in-garage #mctrl{display:none}
 .st-stick{border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,22,.42)}
 .st-stick::before,.st-stick::after{content:'';position:absolute;top:50%;width:9%;height:9%;border:solid rgba(255,255,255,.8);border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg);left:7%}.st-stick::after{left:auto;right:7%;transform:translateY(-50%) rotate(225deg)}
 .st-stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
-.tc-steer:not(.is-down){opacity:.62}.tc-steer.is-down .st-stick{border-color:var(--amber)}.tc-steer.is-down i{background:var(--amber)}.tc-steer.is-down{background:none}
+.tc-steer:not(.is-down){opacity:.45}.tc-steer.is-down .st-stick{border-color:var(--amber)}.tc-steer.is-down i{background:var(--amber)}.tc-steer.is-down{background:none}
 html[data-cmode=wheel] .st-stick,html[data-cmode=stick] .st-wheel{display:none}
-#m-pause{appearance:none;position:absolute;right:calc(8px + var(--in-r));top:calc(8px + var(--in-t));width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,22,.62);display:grid;place-items:center}
-#m-pause svg{width:20px;height:20px;fill:#fff}#m-pause:active{background:#fff}#m-pause:active svg{fill:var(--ink)}
-#gyro-hud{appearance:none;border:0;padding:0;background:none;position:absolute;left:50%;top:calc(112px*var(--k) + 12px + var(--in-t));width:140px;height:44px;margin-left:-70px}
+#m-pause{appearance:none;position:absolute;left:0;top:0;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,22,.62);display:grid;place-items:center}
+#m-pause svg{width:45%;height:45%;fill:#fff}#m-pause:active{background:#fff}#m-pause:active svg{fill:var(--ink)}
+#gyro-hud{appearance:none;border:0;padding:0;background:none;position:absolute;left:50%;top:calc(62px*var(--u,1) + var(--in-t));width:140px;height:44px;margin-left:-70px}
 #gyro-hud::before{content:'';position:absolute;left:0;right:0;top:19px;height:6px;background:linear-gradient(90deg,#fff 0 0) 50%/2px 100% no-repeat,rgba(10,14,22,.7);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 #gyro-dot{position:absolute;left:50%;top:15px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff}#gyro-hud.is-center #gyro-dot{background:var(--amber)}
 html:not([data-cmode=gyro]) #gyro-hud{display:none}
 /* layout editor */
 #m-edit{display:none}
 html.m-editing #mctrl{z-index:60;background:rgba(7,9,14,.8) linear-gradient(rgba(255,255,255,.05) 1px,#0000 1px) 0 0/40px 40px;}
-html.m-editing :is(#m-pause,#gyro-hud){display:none}
+html.m-editing :is(#gyro-hud,#ui,#calls,#edge,#hurt){display:none!important}html.m-editing #hud{opacity:1!important;z-index:61;transform:none!important}html.m-editing #hud::before,html.m-editing #hud::after{display:none}html.m-editing #m-pause{pointer-events:none}
+.m-frame{display:none}html.m-editing .m-frame{display:block;position:absolute;left:0;top:0;border:2px dashed rgba(255,255,255,.42);pointer-events:none}.m-frame b{position:absolute;left:0;top:100%;margin-top:3px;white-space:nowrap;font:600 13px/1 var(--f);color:var(--dim)}.m-frame.is-sel{border:2px solid var(--amber);box-shadow:0 0 0 4px rgba(255,178,31,.35)}.m-frame.is-sel b{color:var(--amber)}
+html.m-editing #m-pause.is-sel{border-color:var(--amber);box-shadow:0 0 0 4px rgba(255,178,31,.45)}
+html.m-editing #m-edit{transition:opacity .15s}html.m-dragging #m-edit{opacity:.12;pointer-events:none}
+#m-edit strong{font:800 17px/1 var(--f);color:var(--amber)}
 html.m-editing .tc{opacity:1}html.m-editing .tc.is-sel{border-color:var(--amber);box-shadow:0 0 0 4px rgba(255,178,31,.45)}html.m-editing .tc-steer{border:2px dashed rgba(255,255,255,.4)}
-html.m-editing #m-edit{display:grid;gap:8px;position:absolute;left:50%;top:calc(8px + var(--in-t));transform:translateX(-50%);width:min(500px,60vw);padding:8px 12px;background:var(--panel);z-index:3}
-html.m-editing #m-edit.low{top:auto;bottom:calc(8px + var(--in-b))}
+html.m-editing #m-edit{display:grid;gap:8px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,56vw);padding:8px 12px;background:var(--panel);z-index:3}
+html.m-editing #m-edit.high{top:calc(8px + var(--in-t));transform:translateX(-50%)}
+html.m-editing #m-edit.low{top:auto;bottom:calc(8px + var(--in-b));transform:translateX(-50%)}
 #m-edit{gap:4px!important}#m-edit>div{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 #m-edit label{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 16px/1 var(--f);flex:1}
-#m-edit input{width:min(190px,24vw);height:32px}#m-edit output{min-width:38px;text-align:right;font-weight:800}
+#m-edit input{width:100%;min-width:0;flex:1;height:32px}#m-edit output{min-width:38px;text-align:right;font-weight:800}
 #m-edit button{appearance:none;border:0;min-height:40px;padding:0 10px;background:rgba(255,255,255,.13);font:800 16px/1 var(--f);cursor:pointer}#m-edit button.go{background:var(--amber);color:var(--ink)}
 
 #rotate-gate{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:rgba(7,9,14,.92)}

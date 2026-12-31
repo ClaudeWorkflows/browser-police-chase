@@ -40,7 +40,7 @@ Then open `http://localhost:8000`. Opening `index.html` by double click does not
 
 Put a thumb anywhere on the left half to steer. Slide the other thumb from Gas to Nitro or Drift to use both at once, and drag on an empty spot to look around. Tap the small map for the whole city.
 
-In Settings, Touch controls you can choose a thumb stick, a steering wheel, arrows or tilting the phone, and move and resize every button.
+In Settings, Touch controls you can choose a thumb stick, a steering wheel, arrows or tilting the phone, and move and resize everything on the screen: buttons, speedometer, map and police bar.
 
 ## Add a car
 

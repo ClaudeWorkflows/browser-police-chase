@@ -74,7 +74,7 @@ let mob=null;const ui=new UI({map:cityMap,get mob(){return mob},car:()=>({id:me.
   start:go,resume:()=>{},restart:()=>{reset();newRun()},retry:()=>{G.cash=Math.floor(G.cash/2);G.takes=0;reset();newRun()},
   quit:()=>{toMenu();ui.show('menu',{fresh:1})},garage:()=>openGarage(),layout:()=>{mob.active=true;mob._applyBodyClasses();halt('edit',1);mob.edit()},
   onOpen:()=>halt('ui',G.mode=='play'),onClose:()=>halt('ui',0),apply:k=>{if(k=='volume')sound();if(k=='quality')quality();if(k=='fps')$('fps').hidden=!SET.fps}});
-mob=new MobileControls({onWake:wake,onCamera:()=>{G.view=(G.view+1)%3;G.cut=true},onPause:()=>pause(),onMap:()=>pause('map'),onPauseChange:p=>halt('turn',p),onEditDone:()=>halt('edit',0),
+mob=new MobileControls({onWake:wake,onCamera:()=>{G.view=(G.view+1)%3;G.cut=true},onPause:()=>pause(),onMap:()=>pause('map'),onPauseChange:p=>halt('turn',p),onEdit:()=>{for(let i=0;i<4;i++)hd.up({speed:128,rpm:.7,gear:4,nitro:.8,hunt:true,dist:24,bust:0,esc:.4,heat:3,cash:12500,takes:2,dmg:.2,x:me.x,z:me.z,yaw:me.yaw,i:me.t.i,cops:copsNow(),block:blockInfo(),gx:0,gy:0,shake:0,t:0,pop:[]},9)},onEditDone:()=>{hd.cash=-1;halt('edit',0)},
   onModeActivate:()=>{if(G.mode=='play'){mob.started=true;mob._applyBodyClasses()}if(ui.on)ui.paint()}});
 $('fps').hidden=!SET.fps;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||gar.on||ui.on||mob.editing)return;if(/^(Arrow|Space)/.test(e.code))e.preventDefault();if(G.mode=='demo'){if(TEST)wake();return}
