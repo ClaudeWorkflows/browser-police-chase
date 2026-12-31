@@ -82,5 +82,7 @@ export class Fronts{
       for(const[lod,mir,a,b]of R){if(mir&&/ac|bag|bin|pipe|hyd/.test(n))continue;const g=new T.InstancedBufferGeometry(),sr=k.geo[n][lod];g.index=sr.index;for(const x of['position','normal','aU'])g.setAttribute(x,sr.attributes[x]);
         let cap=0;for(let i=0,j=0;i<N;i++){while(j<N&&S[j]-S[i]<b-a+30)j++;cap=Math.max(cap,j-i)}cap=Math.min(N,cap*2+8);const ib=new T.InstancedInterleavedBuffer(new Float32Array(cap*16),16);ib.setUsage(T.DynamicDrawUsage);['iP','iA','iL','iM'].forEach((x,i)=>g.setAttribute(x,new T.InterleavedBufferAttribute(ib,4,i*4)));g.instanceCount=0;const m=new T.Mesh(g,mir?m1:m0);m.frustumCulled=false;if(mir)m.layers.set(1);scene.add(m);this.sets.push({A,S,N,a,b,ib,g,m,cap})}}}
   // keep only the pieces around the car in the draw lists
+  // how far the houses go: shorter on phones
+  range(lite){for(const q of this.sets){q.full??=[q.a,q.b];const[a,b]=q.full,mir=q.m.layers.mask&2;[q.a,q.b]=!lite?[a,b]:mir?[-14,110]:a<0?[a,55]:[55,290]}this.at=-1e9}
   move(s,len,dir=1){if(dir==this.dir&&Math.abs(s-this.at)<10)return;this.at=s;this.dir=dir;for(const q of this.sets){let o=0;const add=(x,y)=>{const f=v=>{let l=0,h=q.N;while(l<h){const m=l+h>>1;q.S[m]<v?l=m+1:h=m}return l};let i=f(x),j=f(y);j=Math.min(j,i+q.cap-o);if(j>i){q.ib.array.set(q.A.subarray(i*16,j*16),o*16);o+=j-i}};const a=s+(dir>0?q.a:-q.b)-6,b=s+(dir>0?q.b:-q.a)+6;add(a,b);if(a<0)add(a+len,len+1);if(b>len)add(0,b-len);q.g.instanceCount=o;q.m.visible=o>0;q.ib.clearUpdateRanges();q.ib.addUpdateRange(0,o*16);q.ib.needsUpdate=true}}
 }

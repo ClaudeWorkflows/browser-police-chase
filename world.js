@@ -23,10 +23,12 @@ T.ShaderChunk.fog_vertex='vFogV=mvPosition.xyz;';
 T.ShaderChunk.fog_pars_fragment='varying vec3 vFogV;'+HAZE;
 T.ShaderChunk.fog_fragment='gl_FragColor.rgb=haze(gl_FragColor.rgb,(vec4(vFogV,0.)*viewMatrix).xyz,cameraPosition.y);';
 
+// phones: fewer street lamps are worked out for every pixel, and coarser noise
+export const PHONE=!!globalThis.matchMedia?.('(pointer: coarse)').matches, LAMPS=PHONE?5:8;
 export const NOISE=`
 float h21(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
+float fbm(vec2 p){return ${PHONE?'vn(p)*.54+vn(p*2.03+7.)*.29+vn(p*4.1+3.)*.17':'vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08'};}`;
 
 export const SKYF=`uniform sampler2D tSky;
 vec3 skyTex(vec3 d){ float el=asin(clamp(d.y,-1.,1.))*57.29578; float e=max(el-9.7*(1.-max(el,0.)/90.),.2);
@@ -150,7 +152,7 @@ export function build(tex,U){
         float lod=mix(4.2,.6,pud); lod=mix(5.,lod,wet); vec3 c=vec3(0.); float st=mix(.055,.004,pud);
         ${NIGHT?`{float near=smoothstep(34.,3.,dst);vec3 fn=texture2D(tN,vR*1.35).rgb;float gr=clamp((fn.y-.5)*2.6+(nm.y-.5)*2.2,-1.,1.),gx=(fn.x-.5)*2.+(nm.x-.5)*2.;float j=h21(gl_FragCoord.xy+fract(uT)*60.);st=mix(.26,.022,pud);lod=mix(2.6,.6,pud);vec2 o=vec2(gx*.030,gr*.20)*near*(1.-pud);float ws=0.;for(int k=0;k<10;k++){float t=(float(k)+j)/10.*2.-1.;float w=exp(-t*t*3.);c+=min(textureLod(tR,r+o+vec2(0.,t*st),lod).rgb,vec3(16.))*w;ws+=w;}c/=ws;}`:`c+=textureLod(tR,r,lod).rgb*.34; c+=textureLod(tR,r+vec2(0.,st),lod).rgb*.24; c+=textureLod(tR,r-vec2(0.,st),lod).rgb*.24; c+=textureLod(tR,r+vec2(0.,st*2.2),lod).rgb*.18;`}
         float F=.022+.978*pow(1.-nv,5.); float k=mix(mix(.16,.62,wet),1.,pud); outgoingLight+=(uMore>0.?.68:1.)*min(c,vec3(${NIGHT?'uMore>0.?mix(2.2,5.,pud):mix(5.,4.,pud)':'3.2'}))*${NIGHT?'mix((.09+.80*pow(1.-nv,2.6))*wet*(.12+1.75*nmh*nmh*1.35),F*.70+.03,pud)':'F*k'}; ${NIGHT?`{vec3 vv=normalize(vW-cameraPosition);vec3 fn=texture2D(tN,vR*1.7).rgb;float fac=pow(clamp(.5+(fn.y-.5)*3.2+(nm.x-.5)*1.6,0.,1.),2.);fac=mix(.30,fac*2.6,smoothstep(45.,6.,dst));float rip=(vn(vR*vec2(5.,1.6))-.5)*.030+(fn.x-.5)*.075*smoothstep(40.,4.,dst);vec2 hv=normalize(vv.xz);float rp2=rip*(1.-pud);fac*=.35+1.3*smoothstep(.25,.75,vn(vR*vec2(2.1,.55)+13.)*.6+vn(vR*vec2(9.,3.))*.4);float ev=asin(clamp(-vv.y,0.,1.));vec3 col=vec3(0.);
-          for(int i=0;i<8;i++){vec3 d=uLs[i].xyz-vW;float dd=length(d);float dl=max(length(d.xz),.01);if(dot(d.xz,hv)<0.)continue;float dh=(d.x*hv.y-d.z*hv.x)/dl-rp2;float el=d.y/dd;el+=el*el*el*.2;float dv=el-ev;float wd=.013+.007*(1.-pud);col+=exp(-dh*dh/(wd*wd))*exp(-dv*dv/mix(dv<0.?.075:.034,.002,pud))/(1.+dd*.014);}
+          for(int i=0;i<${LAMPS};i++){vec3 d=uLs[i].xyz-vW;float dd=length(d);float dl=max(length(d.xz),.01);if(dot(d.xz,hv)<0.)continue;float dh=(d.x*hv.y-d.z*hv.x)/dl-rp2;float el=d.y/dd;el+=el*el*el*.2;float dv=el-ev;float wd=.013+.007*(1.-pud);col+=exp(-dh*dh/(wd*wd))*exp(-dv*dv/mix(dv<0.?.075:.034,.002,pud))/(1.+dd*.014);}
           col*=vec3(1.,.55,.20);for(int i=0;i<2;i++){vec3 d=uPo[i].xyz-vW;float dd=length(d);if(dd>90.)continue;float dl=max(length(d.xz),.01);if(dot(d.xz,hv)<0.)continue;float dh=(d.x*hv.y-d.z*hv.x)/dl-rp2;float el=d.y/dd;float dv=el-ev;float wd=.022+.30/max(dd,3.)*.5;col+=max(uPc[i]*uPc[i]*24.-.012,0.)*exp(-dh*dh/(wd*wd))*exp(-dv*dv/mix(.034,.004,pud))*2.3/(1.+dd*.02);}
           outgoingLight+=col*wet*mix(fac*.95,1.3,pud)*step(ax,7.66);}
         {vec2 q=(vW.xz-vec2(${LM.x}.,${LM.z}.))/vec2(${LM.w}.,${LM.h}.);vec3 l=texture2D(tLm,q).rgb;l=l*l*4.*2.5;l/=1.+max(l.r,max(l.g,l.b))*.35;outgoingLight+=diffuseColor.rgb*l;}{float sh=1.;for(int i=0;i<6;i++){vec2 d=vW.xz-uCs[i].xy;if(dot(d,d)>16.||abs(vW.y-uCs[i].w)>1.2)continue;float s=sin(uCs[i].z),c=cos(uCs[i].z);vec2 l=abs(vec2(d.x*c-d.y*s,d.x*s+d.y*c))-(uMore>0.?vec2(.92,2.3):vec2(.72,2.05));float e=length(max(l,0.))+min(max(l.x,l.y),0.);sh*=1.-.86*smoothstep(.55,-.35,e);}outgoingLight*=sh;}`:''} }
