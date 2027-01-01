@@ -113,7 +113,7 @@ export const STEER = { stick: 'Thumb stick', wheel: 'Steering wheel', arrows: 'A
 // Middle of a thing: [side ('c' is the middle of the screen), distance from it, 't' or 'b', distance from it, size]
 const RIGHT = { gas: ['r', 62, 'b', 60], nitro: ['r', 56, 'b', 146], drift: ['r', 136, 'b', 116], brake: ['r', 148, 'b', 44], slow: ['r', 118, 'b', 182], rear: ['r', 206, 'b', 86], cam: ['r', 78, 't', 28] };
 const LEFT = { steer: ['l', 104, 'b', 88], left: ['l', 56, 'b', 64], right: ['l', 150, 'b', 64] };
-const TILT = { brake: ['l', 58, 'b', 58], drift: ['l', 134, 'b', 46], slow: ['l', 50, 'b', 134], rear: ['r', 140, 'b', 46] };
+const TILT = { brake: ['l', 58, 'b', 58], drift: ['l', 134, 'b', 46], slow: ['l', 50, 'b', 134], rear: ['r', 154, 'b', 46] };
 const flip = m => Object.fromEntries(Object.entries(m).map(([k, a]) => [k, k === 'cam' ? a : [a[0] === 'l' ? 'r' : 'l', a[1], a[2], a[3]]]));
 export const PRESETS = {
   right: { n: 'Right hand', f: mode => ({ ...RIGHT, ...LEFT, ...(mode === 'gyro' ? TILT : {}) }) },
@@ -123,11 +123,12 @@ export const PRESETS = {
 
 export class MobileControls {
   constructor(opts = {}) {
-    for (const k of ['onWake', 'onCamera', 'onPause', 'onMap', 'onPauseChange', 'onModeActivate', 'onLayout', 'onEdit', 'onEditDone']) this[k] = opts[k] || (() => {});
+    for (const k of ['onWake', 'onCamera', 'onPause', 'onMap', 'onPauseChange', 'onModeActivate', 'onModeChange', 'onLayout', 'onEdit', 'onEditDone']) this[k] = opts[k] || (() => {});
     const qs = location.search + location.hash;
     this.forceMobile = /mobile/i.test(qs);
     this.isCoarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     this.isTouchDevice = this.forceMobile || this.isCoarse || (navigator.maxTouchPoints || 0) > 0;
+    this.gyroSupported = typeof DeviceOrientationEvent !== 'undefined';
     this.prefs = this._loadPrefs();
     this.active = this.forceMobile || this.isCoarse;
     this.started = false;
@@ -136,7 +137,6 @@ export class MobileControls {
     this.editing = false;
 
     // tilt sensor
-    this.gyroSupported = typeof DeviceOrientationEvent !== 'undefined';
     this.gyroPerm = typeof globalThis.DeviceOrientationEvent?.requestPermission === 'function' ? 'prompt' : 'auto';
     this.gyroListening = false;
     this.gyroReady = false;
@@ -146,11 +146,13 @@ export class MobileControls {
     this.tiltFilter = new AdaptiveFilter(1.9, 0.085);
     this._motionSign = 1;
     this._lastSensorTime = performance.now();
+    this._lastScreenAng = getScreenAngle();
 
     // fingers on the screen: pointer id -> what it does
     this.fingers = new Map();
     this.held = new Set();
     this.gasLevel = 1;
+    this.brakeLevel = 1;
     this.stick = 0;          // -1 .. 1 from the stick or the wheel
     this.arrow = 0;
     this.look = 0;           // camera turned by the free thumb, radians
@@ -163,7 +165,7 @@ export class MobileControls {
     this._toastTimer = 0;
 
     const $ = id => document.getElementById(id);
-    this.el = { root: document.documentElement, deck: $('mctrl'), gate: $('rotate-gate'), toast: $('mtoast'), pause: $('m-pause'), tilt: $('gyro-hud'), tiltDot: $('gyro-dot'), steer: null, edit: $('m-edit') };
+    this.el = { root: document.documentElement, deck: $('mctrl'), gate: $('rotate-gate'), toast: $('mtoast'), pause: $('m-pause'), tilt: $('gyro-hud'), tiltFill: $('gyro-fill'), tiltDot: $('gyro-dot'), steer: null, edit: $('m-edit') };
     this._build();
     this._bindEvents();
     this._applyBodyClasses();
@@ -172,7 +174,7 @@ export class MobileControls {
 
   // ---- settings ----
   _loadPrefs() {
-    const def = { mode: 'stick', sens: 32, deadzone: 2.5, touchSens: 100, autoGas: false, haptics: true, opacity: 70, floating: true, layouts: {}, hud: {} };
+    const def = { mode: this.gyroSupported && this.isCoarse ? 'gyro' : 'stick', sens: 32, deadzone: 2.5, touchSens: 100, autoGas: false, haptics: true, horizonTilt: true, opacity: 70, floating: true, layouts: {}, hud: {} };
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) return { ...def, ...JSON.parse(raw) };
@@ -200,7 +202,7 @@ export class MobileControls {
       b.className = 'tc tc-' + id;
       b.innerHTML = id === 'steer'
         ? `<div class="st-wheel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#0b0e14" stroke-opacity=".7" stroke-width="15"/><circle cx="60" cy="60" r="50" fill="none" stroke="#e9eef6" stroke-width="9"/><path d="M52 10.600a50 50 0 0 1 16 0" fill="none" stroke="#ffb21f" stroke-width="10"/><path d="M14 57h32M74 57h32M60 74v32" stroke="#e9eef6" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="60" r="15" fill="#0b0e14" stroke="#e9eef6" stroke-width="3"/></svg></div><div class="st-stick"><i></i></div>`
-        : `<span class="tc-ring"></span>${I(c.i)}<b>${c.n}</b>`;
+        : `${id === 'gas' || id === 'brake' ? '<span class="tc-lvl"></span>' : ''}<span class="tc-ring"></span>${I(c.i)}<b>${c.n}</b>`;
       box.append(b);
       this.btn[id] = b;
     }
@@ -323,7 +325,7 @@ export class MobileControls {
     }
     const left = x < innerWidth / 2, map = document.getElementById('map').getBoundingClientRect();
     const f = { t: 'look', x0: x, y0: y, x, y, at: performance.now(), map: x > map.left && x < map.right && y > map.top && y < map.bottom };
-    if (this.pos.steer && left === this.steerLeft && ![...this.fingers.values()].some(q => q.t === 'steer')) {
+    if (!f.map && this.pos.steer && left === this.steerLeft && ![...this.fingers.values()].some(q => q.t === 'steer')) {
       const p = this.pos.steer, home = Math.hypot(x - p.x, y - p.y) < p.r;
       f.t = 'steer';
       // touching the wheel itself grabs it; touching anywhere else brings the control to your thumb
@@ -331,6 +333,8 @@ export class MobileControls {
       f.mx = home && this.prefs.mode === 'wheel' ? p.x : x;
       f.my = home && this.prefs.mode === 'wheel' ? p.y : y;
       if (!this.prefs.floating) { f.mx = p.x; f.my = p.y; if (this.prefs.mode === 'stick') f.ox = p.x; }
+      f.prevAng = Math.atan2(y - f.my, x - f.mx);
+      f.rotAccum = 0;
       this._move(this.btn.steer, f.mx, f.my);
       this.btn.steer.classList.add('is-down');
       this.vibrate(6);
@@ -372,8 +376,14 @@ export class MobileControls {
     this._sum();
   }
   _restSteer() { const p = this.pos.steer; if (p) this._move(this.btn.steer, p.x, p.y); this.btn.steer.classList.remove('is-down'); }
-  // the lowest part of the gas button is a soft foot, the rest is full gas
-  _gas(c, y) { if (c !== 'gas' || !this.pos.gas) return; const p = this.pos.gas; this.gasLevel = cl(1 - ((y - p.y) / p.r - .35) * .8, .45, 1); }
+  // the lowest part of the gas or brake button gives a softer touch; upper half is full force
+  _gas(c, y) {
+    const p = this.pos[c];
+    if (!p) return;
+    const lvl = cl(1 - ((y - p.y) / p.r - .35) * .8, .40, 1);
+    if (c === 'gas') this.gasLevel = lvl;
+    else if (c === 'brake') this.brakeLevel = lvl;
+  }
   _sum() {
     const now = new Set();
     for (const f of this.fingers.values()) if (f.t === 'btn') for (const c of f.on) now.add(c);
@@ -382,10 +392,27 @@ export class MobileControls {
   }
   _steer(f) {
     const k = this.unit, sens = this.prefs.touchSens / 100, wheel = this.prefs.mode === 'wheel', R = (wheel ? 74 : 62) * k * (this.layout().steer?.[4] || 1);
-    let dx = f.x - f.ox;
-    // drag past the end and the middle follows, so turning back works at once
-    if (Math.abs(dx) > R * 1.15) { f.ox = f.x - Math.sign(dx) * R * 1.15; dx = f.x - f.ox; }
-    const n = cl(dx / R, -1, 1), a = Math.abs(n), v = a < .05 ? 0 : cl(Math.pow((a - .05) / .95, 1.25) * sens, 0, 1) * Math.sign(n);
+    let n;
+    if (wheel) {
+      const dist = Math.hypot(f.x - f.mx, f.y - f.my);
+      const ang = Math.atan2(f.y - f.my, f.x - f.mx);
+      let da = ang - f.prevAng;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      // Blend smoothly from horizontal drag near hub center to circular wheel rotation on the rim
+      const arcW = cl((dist - R * 0.22) / (R * 0.34), 0, 1);
+      f.rotAccum = cl(f.rotAccum + da * arcW, -2.35, 2.35);
+      f.prevAng = ang;
+      const lin = cl((f.x - f.ox) / R, -1, 1);
+      const rot = cl(f.rotAccum / 1.85, -1, 1);
+      n = cl(lin * (1 - arcW) + rot * arcW, -1, 1);
+    } else {
+      let dx = f.x - f.ox;
+      // drag past the end and the middle follows, so turning back works at once
+      if (Math.abs(dx) > R * 1.15) { f.ox = f.x - Math.sign(dx) * R * 1.15; dx = f.x - f.ox; }
+      n = cl(dx / R, -1, 1);
+    }
+    const a = Math.abs(n), v = a < .05 ? 0 : cl(Math.pow((a - .05) / .95, 1.25) * sens, 0, 1) * Math.sign(n);
     if (!v !== !this.stick) this.vibrate(5);
     this.stick = v;
   }
@@ -514,7 +541,20 @@ export class MobileControls {
     this.updateLayout();
   }
   stop() { this.started = false; this.clearInputs(); this._applyBodyClasses(); this.updateLayout(); }
-  _noTilt(msg) { this.prefs.mode = 'stick'; this._savePrefs(); this.toast(msg); this.updateLayout(); }
+  _noTilt(msg) { this.prefs.mode = 'stick'; this._savePrefs(); this.toast(msg); this.updateLayout(); this.onModeChange(this.prefs.mode); }
+
+  /** Starts gyro listeners when permissions allow (used both in play and Touch settings preview). */
+  ensureGyroPreview() {
+    if (this.prefs.mode !== 'gyro' || !this.gyroSupported) return;
+    if (this.gyroPerm === 'auto' || this.gyroPerm === 'granted') this._attachGyroListeners();
+  }
+
+  /** Returns live gyro angle (deg) and shaped steer [-1, 1] for settings meter & HUD. */
+  getGyroReading() {
+    const deltaDeg = this.filteredTiltDeg - this.zeroOffsetDeg;
+    const steer = this.gyroReady ? shapeSteeringAngle(deltaDeg, this.prefs.deadzone, this.prefs.sens) : 0;
+    return { ready: this.gyroReady, deltaDeg, steer };
+  }
 
   async setSteerMode(mode) {
     if (!(mode in STEER)) return;
@@ -539,8 +579,10 @@ export class MobileControls {
       const now = performance.now();
       const dt = (now - this._lastSensorTime) / 1000;
       this._lastSensorTime = now;
+      const ang = getScreenAngle();
+      if (ang !== this._lastScreenAng) { this._lastScreenAng = ang; this.tiltFilter.reset(0); this.zeroOffsetDeg = 0; }
       this.gyroReady = true;
-            const rad = projectTiltAngle(e.beta, e.gamma, getScreenAngle());
+      const rad = projectTiltAngle(e.beta, e.gamma, ang);
       this.rawTiltDeg = rad * 180 / Math.PI;
       this.filteredTiltDeg = this.tiltFilter.filter(this.rawTiltDeg, dt);
     };
@@ -648,7 +690,12 @@ export class MobileControls {
     r.dataset.cmode = this.prefs.mode;
     const gate = this.active && this.started && portrait && !this.portraitBypass && !this.editing;
     this.el.gate.hidden = !gate;
-    if (gate !== this.gated) { this.gated = gate; if (gate) this.clearInputs(); this.onPauseChange(gate); }
+    if (gate !== this.gated) {
+      this.gated = gate;
+      if (gate) this.clearInputs();
+      else if (this.started && this.active) this._requestWakeLock();
+      this.onPauseChange(gate);
+    }
     this.el.deck.hidden = !this.editing && (!this.active || !this.started || gate);
     this._place();
     this.onLayout();
@@ -656,24 +703,31 @@ export class MobileControls {
 
   /** Driving input for this frame. */
   step(dt, s) {
-    if (!this.active || !this.started || this.gated) return { active: false, throttle: 0, brake: 0, steer: 0, hand: false, nitro: false, slow: false, lookBack: false, look: 0 };
+    if (!this.active || !this.started || this.gated) return { active: false, throttle: 0, brake: 0, steer: 0, hand: false, nitro: false, slow: false, lookBack: false, look: 0, tiltRad: 0 };
     const on = this.held, p = this.prefs, full = (s?.nitro ?? 1) > .02, nitro = on.has('nitro') && full;
-    const gas = on.has('gas') ? (on.has('nitro') ? 1 : this.gasLevel) : on.has('nitro') || p.autoGas && !on.has('brake') ? 1 : 0, brake = on.has('brake') ? 1 : 0;
+    const gas = on.has('gas') ? (on.has('nitro') ? 1 : this.gasLevel) : on.has('nitro') || p.autoGas && !on.has('brake') ? 1 : 0;
+    const brake = on.has('brake') ? this.brakeLevel : 0;
     this.throttleVal = gas > this.throttleVal ? Math.min(gas, this.throttleVal + dt * 11) : Math.max(gas, this.throttleVal - dt * 22);
     this.brakeVal = brake > this.brakeVal ? Math.min(brake, this.brakeVal + dt * 14) : Math.max(brake, this.brakeVal - dt * 26);
     const want = (on.has('right') ? 1 : 0) - (on.has('left') ? 1 : 0), rate = dt * (want && Math.sign(want) === Math.sign(this.arrow || want) ? 4.5 : 12);
     this.arrow += cl(want - this.arrow, -rate, rate);
-    let steer = this.stick;
+    let steer = this.stick, tiltRad = 0;
     if (p.mode === 'arrows') steer = this.arrow * Math.min(1, p.touchSens / 100);
-    else if (p.mode === 'gyro') steer = this.gyroReady ? shapeSteeringAngle(this.filteredTiltDeg - this.zeroOffsetDeg, p.deadzone, p.sens) : 0;
+    else if (p.mode === 'gyro' && this.gyroReady) {
+      const deltaDeg = this.filteredTiltDeg - this.zeroOffsetDeg;
+      steer = shapeSteeringAngle(deltaDeg, p.deadzone, p.sens);
+      if (p.horizonTilt) tiltRad = cl(deltaDeg * Math.PI / 180, -0.45, 0.45);
+    }
     // let go of the camera and it swings back behind the car
     if (![...this.fingers.values()].some(f => f.t === 'look')) this.look *= Math.exp(-dt * 4.5);
     this._syncVisuals(dt, steer, nitro, s);
-    return { active: true, throttle: this.throttleVal, brake: this.brakeVal, steer: cl(steer, -1, 1), hand: on.has('drift'), nitro, slow: on.has('slow'), lookBack: on.has('rear'), look: Math.abs(this.look) < .01 ? 0 : this.look };
+    return { active: true, throttle: this.throttleVal, brake: this.brakeVal, steer: cl(steer, -1, 1), hand: on.has('drift'), nitro, slow: on.has('slow'), lookBack: on.has('rear'), look: Math.abs(this.look) < .01 ? 0 : this.look, tiltRad };
   }
 
   _syncVisuals(dt, steer, nitro, s) {
     const { btn } = this, ring = (b, v) => { const t = (cl(v, 0, 1) * 100).toFixed(0) + '%'; if (b._v !== t) { b._v = t; b.style.setProperty('--p', t); b.classList.toggle('is-empty', v <= .03); } };
+    if (btn.gas) btn.gas.style.setProperty('--lvl', this.throttleVal.toFixed(3));
+    if (btn.brake) btn.brake.style.setProperty('--lvl', this.brakeVal.toFixed(3));
     if (s) {
       ring(btn.nitro, s.nitro);
       ring(btn.slow, s.slowE);
@@ -682,7 +736,8 @@ export class MobileControls {
       this._prevGear = s.gear;
     }
     if (this.prefs.mode === 'gyro') {
-      this.el.tiltDot.style.transform = `translate3d(${(steer * 54).toFixed(1)}px,0,0)`;
+      this.el.tiltDot.style.transform = `translate3d(${(steer * 56).toFixed(1)}px,0,0)`;
+      if (this.el.tiltFill) this.el.tiltFill.style.transform = `scaleX(${steer.toFixed(3)})`;
       this.el.tilt.classList.toggle('is-center', steer === 0);
     } else if (this.prefs.mode === 'wheel') {
       this.wheelAngleDeg += (steer * 118 - this.wheelAngleDeg) * Math.min(1, dt * 20);

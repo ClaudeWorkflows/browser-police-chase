@@ -55,7 +55,7 @@ let run={};const newRun=()=>{run={time:0,dist:0,top:0,esc:0,wr:G.takes||0,c0:G.c
 function pop(a,b='',k=''){G.pop.push({a,b,k,t:0});if(G.pop.length>3)G.pop.shift()}
 works();reset();useCar(save.car);
 const K={};let snd=null;const inp={},ai={};
-let mobInp={active:false,throttle:0,brake:0,steer:0,hand:false,nitro:false,slow:false,lookBack:false};
+let mobInp={active:false,throttle:0,brake:0,steer:0,hand:false,nitro:false,slow:false,lookBack:false,tiltRad:0};
 G.useSnd=s=>snd=s;const wake=e=>{if(G.mode=='demo'){G.mode='play';$('hud').classList.remove('off');reset();newRun();if(!snd)try{snd=new Snd(sndP);sound()}catch{}snd?.A.resume()}};
 const sound=()=>{if(snd?.vo)snd.vo.gain.value=(SET.volume/100)**1.5};
 // several things can stop the world: a menu, the garage, a phone held upright
@@ -75,7 +75,8 @@ let mob=null;const ui=new UI({map:cityMap,get mob(){return mob},car:()=>({id:me.
   quit:()=>{toMenu();ui.show('menu',{fresh:1})},garage:()=>openGarage(),layout:()=>{mob.active=true;mob._applyBodyClasses();halt('edit',1);mob.edit()},
   onOpen:()=>halt('ui',G.mode=='play'),onClose:()=>halt('ui',0),apply:k=>{if(k=='volume')sound();if(k=='quality')quality();if(k=='fps')$('fps').hidden=!SET.fps}});
 mob=new MobileControls({onWake:wake,onCamera:()=>{G.view=(G.view+1)%3;G.cut=true},onPause:()=>pause(),onMap:()=>pause('map'),onPauseChange:p=>halt('turn',p),onEdit:()=>{for(let i=0;i<8;i++)hd.up({speed:128,rpm:.7,gear:4,nitro:.8,hunt:true,dist:24,bust:0,esc:.4,heat:3,cash:12500,takes:2,dmg:.2,x:me.x,z:me.z,yaw:me.yaw,i:me.t.i,cops:copsNow(),block:blockInfo(),gx:0,gy:0,shake:0,t:0,pop:[]},9)},onEditDone:()=>{hd.cash=-1;halt('edit',0)},
-  onModeActivate:()=>{if(G.mode=='play'){mob.started=true;mob._applyBodyClasses()}if(ui.on)ui.paint()}});
+  onModeActivate:()=>{if(G.mode=='play'){mob.started=true;mob._applyBodyClasses()}if(ui.on)ui.paint()},
+  onModeChange:()=>{if(ui.on)ui.paint()}});
 $('fps').hidden=!SET.fps;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||gar.on||ui.on||mob.editing)return;if(/^(Arrow|Space)/.test(e.code))e.preventDefault();if(G.mode=='demo'){if(TEST)wake();return}
   if(!e.repeat){if(e.code=='Escape'||e.code=='KeyP'){pause();return}if(e.code=='KeyM'){pause('map');return}if(e.code=='KeyC')G.view=(G.view+1)%3,G.cut=true;if(e.code=='KeyR'){reset();newRun()}}K[e.code]=1});
@@ -171,7 +172,7 @@ function camera(dt,rt){ const sp=Math.abs(me.vF),f=v1.set(-Math.sin(me.yaw),0,-M
   // a free thumb can turn the camera round the car
   const lc=Math.cos(G.lk),ls=Math.sin(G.lk),lx=dx*lc-dz*ls,lz=dx*ls+dz*lc;
   cam.position.set(me.x-lx*dst*look+n(47,1)*b,cq.h+hh+n(53,4)*b,me.z-lz*dst*look+n(43,7)*b); const ty=cq.h+(G.view==2?1.05:.98);cam.up.set(0,1,0);cam.lookAt(me.x+lx*look*(G.view==2?20:5),ty+(baseY(me.x+lx*12,me.z+lz*12)-y)*.4,me.z+lz*look*(G.view==2?20:5));
-  cq.r+=(cl((me.yr||0)*me.vF*.0011,-.035,.035)-cq.r)*k;cam.rotateZ(cq.r+n(39,2)*G.shake*.02);const tf=58+20*Math.min(1,sp/80)**1.6+(inp.nitro&&inp.throttle?9:0);cq.f+=(tf-cq.f)*(1-Math.exp(-dt*3.5));cam.fov=cq.f;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+  cq.r+=(cl((me.yr||0)*me.vF*.0011,-.035,.035)-cq.r)*k;const hrT=mobInp.tiltRad?cl(-mobInp.tiltRad*(G.view==2?.55:.35),-.20,.20):0;cq.hr=(cq.hr||0)+(hrT-(cq.hr||0))*(1-Math.exp(-dt*14));cam.rotateZ(cq.r+cq.hr+n(39,2)*G.shake*.02);const tf=58+20*Math.min(1,sp/80)**1.6+(inp.nitro&&inp.throttle?9:0);cq.f+=(tf-cq.f)*(1-Math.exp(-dt*3.5));cam.fov=cq.f;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 // ---- wet road mirror ----
 const oq={},refP=new T.Vector3(),tv=new T.Vector3(),M4=new T.Matrix4();
 function mirror(){ const n=U.uPN.value,p=U.uPP.value;const f=cam.getWorldDirection(v1);p.set(cam.position.x+f.x*9,0,cam.position.z+f.z*9);p.y=baseY(p.x,p.z);baseN(p.x,p.z,n);const e=1.0;n.x*=e;n.z*=e;n.normalize();
